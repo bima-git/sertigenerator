@@ -39,6 +39,11 @@ class DemoDataSeeder extends Seeder
 
             return;
         }
+
+        // Sinkronkan email operator demo sebelum early return sertifikat,
+        // supaya akun lama tetap mendapat email tanpa membuat data demo baru.
+        $this->sinkronkanEmailOperatorDemo();
+
         if (Certificate::query()->exists()) {
             $this->command?->warn('Sudah ada sertifikat, DemoDataSeeder dilewati supaya data tidak dobel.');
 
@@ -90,6 +95,59 @@ class DemoDataSeeder extends Seeder
         $this->command?->info('DemoDataSeeder selesai: '.count($terbit).' sertifikat contoh (2 dibatalkan).');
     }
 
+    /** @return list<array{0: string, 1: string, 2: string}> */
+    private function operatorDemo(): array
+    {
+        return [
+            ['operator1', 'Rina Wulandari', 'operator1@example.test'],
+            ['operator2', 'Dimas Prasetyo', 'operator2@example.test'],
+        ];
+    }
+
+    /**
+     * Isi email operator demo yang masih kosong, termasuk saat sertifikat sudah ada.
+     */
+    private function sinkronkanEmailOperatorDemo(): void
+    {
+        foreach ($this->operatorDemo() as [$username, , $email]) {
+            $user = User::query()->where('username', $username)->first();
+
+            if ($user !== null) {
+                $this->isiEmailJikaKosong($user, $email);
+            }
+        }
+    }
+
+    private function isiEmailJikaKosong(User $user, string $email): void
+    {
+        if ($user->email !== null) {
+            return;
+        }
+
+        if ($this->emailSudahDipakai($email, $user->id)) {
+            $this->command?->warn(
+                "Email demo \"{$email}\" sudah dipakai akun lain. Email operator \"{$user->username}\" tidak diisi."
+            );
+
+            return;
+        }
+
+        $user->update(['email' => $email]);
+
+        $this->command?->info("Email operator \"{$user->username}\" diisi: {$email}.");
+    }
+
+    private function emailSudahDipakai(string $email, ?int $kecualiId = null): bool
+    {
+        $query = User::query()->whereRaw('LOWER(email) = ?', [$email]);
+
+        if ($kecualiId !== null) {
+            $query->where('id', '!=', $kecualiId);
+        }
+
+        return $query->exists();
+    }
+
     /** @return list<User> */
     private function operators(): array
     {
@@ -100,17 +158,32 @@ class DemoDataSeeder extends Seeder
         }
 
         $hasil = [];
-        foreach ([['operator1', 'Rina Wulandari'], ['operator2', 'Dimas Prasetyo']] as [$username, $nama]) {
-            $user = User::query()->firstOrCreate(['username' => $username], [
-                'nama' => $nama, 'password' => Hash::make($password), 'peran' => 'operator', 'aktif' => true,
-            ]);
-            if ($user->wasRecentlyCreated) {
+        $adaYangDibuat = false;
+        foreach ($this->operatorDemo() as [$username, $nama, $email]) {
+            $user = User::query()->where('username', $username)->first();
+
+            if ($user === null) {
+                if ($this->emailSudahDipakai($email)) {
+                    $this->command?->warn(
+                        "Email demo \"{$email}\" sudah dipakai akun lain. Operator \"{$username}\" dibuat tanpa email."
+                    );
+                    $email = null;
+                }
+
+                $user = User::query()->create([
+                    'username' => $username, 'email' => $email, 'nama' => $nama,
+                    'password' => Hash::make($password), 'peran' => 'operator', 'aktif' => true,
+                ]);
+                $adaYangDibuat = true;
                 $this->command?->info("Operator contoh \"{$username}\" dibuat.");
+            } else {
+                $this->isiEmailJikaKosong($user, $email);
             }
+
             $hasil[] = $user;
         }
 
-        if ($acak && collect($hasil)->contains->wasRecentlyCreated) {
+        if ($acak && $adaYangDibuat) {
             $this->command?->warn("Kata sandi operator1 dan operator2: {$password}  (tampil sekali, atur DEMO_PASSWORD di .env untuk nilai tetap)");
         }
 
