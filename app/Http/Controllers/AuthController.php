@@ -160,6 +160,7 @@ class AuthController extends Controller
 
         Auth::login($user);
         $request->session()->regenerate();
+        $request->session()->forget('password_hash_'.Auth::getDefaultDriver()); // Sisa akun sebelumnya (middleware auth.session).
 
         $this->auditLogger->log($user->id, 'masuk');
 

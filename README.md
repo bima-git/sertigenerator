@@ -150,6 +150,7 @@ Catatan data contoh (`DemoDataSeeder`):
 - **Lupa kata sandi** (`/lupa-sandi`) mengirim tautan reset ke email akun. Atur pengiriman email di `.env`:
   - Development: `MAIL_MAILER=log`. Email tidak terkirim, isinya (termasuk tautan reset) ditulis ke `storage/logs/laravel.log`.
   - Production: `MAIL_MAILER=smtp` beserta `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS` dari akun SMTP resmi. **Kredensial hanya di `.env`, jangan di-commit.**
+- Tautan di email reset memakai `APP_URL`. Isi dengan alamat aplikasi yang sebenarnya (misalnya `http://127.0.0.1:8123` untuk server lokal di port itu).
 - Reset kata sandi oleh Admin (tombol **Reset Sandi**) tetap tersedia untuk akun tanpa email.
 
 ---

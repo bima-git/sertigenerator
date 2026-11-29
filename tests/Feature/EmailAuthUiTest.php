@@ -105,6 +105,40 @@ class EmailAuthUiTest extends TestCase
             ->get('/reset-sandi/salah?email=rina@contoh.test')->assertSee('Minta tautan baru');
     }
 
+    public function test_tautan_reset_memakai_app_url_bukan_header_host(): void
+    {
+        Notification::fake();
+        config(['app.url' => 'https://sertifikat.contoh.test']);
+        $u = $this->user();
+
+        $this->post('http://jahat.example/lupa-sandi', ['email' => 'rina@contoh.test']);
+
+        Notification::assertSentTo($u, ResetKataSandi::class, fn ($n) => str_starts_with($n->toMail($u)->actionUrl, 'https://sertifikat.contoh.test/reset-sandi/'));
+    }
+
+    public function test_smtp_gagal_tetap_menjawab_sama(): void
+    {
+        $this->user();
+        \Illuminate\Support\Facades\Password::shouldReceive('sendResetLink')
+            ->andThrow(new \Symfony\Component\Mailer\Exception\TransportException('SMTP mati'));
+
+        $this->from('/lupa-sandi')->post('/lupa-sandi', ['email' => 'rina@contoh.test'])
+            ->assertRedirect('/lupa-sandi')->assertSessionHas('status');
+    }
+
+    public function test_sesi_lain_keluar_setelah_kata_sandi_diganti(): void
+    {
+        $u = $this->user();
+        $this->post('/masuk', ['username' => $u->username, 'password' => 'rahasia-panjang-1']);
+        $this->get('/riwayat')->assertOk();
+
+        // Kata sandi diganti dari tempat lain (reset lewat email atau Reset Sandi oleh Admin).
+        User::whereKey($u->id)->first()->update(['password' => 'sandi-dari-tempat-lain']);
+        auth()->forgetGuards();
+
+        $this->get('/riwayat')->assertRedirect('/masuk');
+    }
+
     public function test_halaman_lupa_sandi_hanya_untuk_tamu(): void
     {
         $this->actingAs($this->user())->get('/lupa-sandi')->assertRedirect('/terbitkan');

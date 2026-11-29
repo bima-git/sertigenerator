@@ -65,6 +65,7 @@ class AccessTest extends TestCase
     public function test_operator_ditolak_di_halaman_admin(): void
     {
         $this->actingAs($this->user(['peran' => 'operator']))->get('/admin/pengguna')->assertForbidden();
+        $this->flushSession(); // Akun berganti = sesi baru, seperti setelah keluar lalu masuk.
         $this->actingAs($this->user(['peran' => 'admin']))->get('/admin/pengguna')->assertOk();
     }
 
