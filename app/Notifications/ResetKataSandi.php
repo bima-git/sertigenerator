@@ -8,6 +8,18 @@ use Illuminate\Notifications\Messages\MailMessage;
 /** Email reset kata sandi berbahasa Indonesia; tautan menuju halaman /reset-sandi/{token}. */
 class ResetKataSandi extends ResetPassword
 {
+    /**
+     * Alamat tautan diambil dari APP_URL, bukan header Host permintaan. Bawaan Laravel memakai Host,
+     * sehingga penyerang bisa meminta reset untuk korban dengan Host palsu dan mencuri tokennya.
+     */
+    protected function resetUrl($notifiable): string
+    {
+        return rtrim((string) config('app.url'), '/').route('password.reset', [
+            'token' => $this->token,
+            'email' => $notifiable->getEmailForPasswordReset(),
+        ], false);
+    }
+
     public function toMail($notifiable): MailMessage
     {
         $menit = config('auth.passwords.'.config('auth.defaults.passwords').'.expire');

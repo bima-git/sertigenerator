@@ -48,7 +48,8 @@ Route::middleware('guest')->group(function () {
 });
 
 /* Semua halaman lain wajib sesi aktif dan akun aktif (PRD AU-05) */
-Route::middleware(['auth', 'active'])->group(function () {
+// auth.session: setelah kata sandi diganti atau direset, sesi lain milik akun itu otomatis keluar.
+Route::middleware(['auth', 'auth.session', 'active'])->group(function () {
 Route::redirect('/', '/terbitkan')->name('home');
 Route::post('/keluar', [AuthController::class, 'destroy'])->name('logout');
 

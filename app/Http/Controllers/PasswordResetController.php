@@ -29,10 +29,15 @@ class PasswordResetController extends Controller
             ['email.required' => 'Email wajib diisi.', 'email.email' => 'Format email tidak valid.'],
         );
 
-        Password::sendResetLink([
-            'email' => mb_strtolower(trim($request->input('email'))),
-            'aktif' => true,
-        ]);
+        try {
+            Password::sendResetLink([
+                'email' => mb_strtolower(trim($request->input('email'))),
+                'aktif' => true,
+            ]);
+        } catch (\Symfony\Component\Mailer\Exception\TransportExceptionInterface $e) {
+            // SMTP gagal hanya terjadi untuk email terdaftar; galat 500 akan membocorkannya. Cukup dicatat di log.
+            report($e);
+        }
 
         return back()->with('status', 'terkirim');
     }
