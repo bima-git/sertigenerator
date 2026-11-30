@@ -162,4 +162,9 @@ class EmailAuthUiTest extends TestCase
         $this->post('/admin/pengguna/baru', ['nama' => 'Tanpa Email', 'username' => 'tanpa.email', 'peran' => 'operator'])->assertSessionHasNoErrors();
         $this->assertNull(User::where('username', 'tanpa.email')->value('email'));
     }
+
+    public function test_akses_reset_sandi_tanpa_token_dialihkan_ke_lupa_sandi(): void
+    {
+        $this->get('/reset-sandi')->assertRedirect('/lupa-sandi');
+    }
 }

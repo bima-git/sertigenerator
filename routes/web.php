@@ -40,6 +40,7 @@ Route::middleware('guest')->group(function () {
     // tautan di email Password broker langsung ke sini.
     Route::view('/lupa-sandi', 'auth.forgot-password')->name('password.request');
     Route::post('/lupa-sandi', [PasswordResetController::class, 'sendLink'])->middleware('throttle:5,1')->name('password.email');
+    Route::redirect('/reset-sandi', '/lupa-sandi');
     Route::get('/reset-sandi/{token}', fn (Request $r, string $token) => view('auth.reset-password', [
         'token' => $token,
         'email' => (string) $r->query('email', ''),
