@@ -59,7 +59,11 @@ class EventRequest extends FormRequest
                     }
                 },
             ],
-            'pakai_qr' => ['required', 'boolean'],
+            'pakai_qr' => ['required', 'boolean', function (string $attribute, mixed $value, Closure $fail): void {
+                if ($this->input('jenis') === 'bootcamp' && $value && ! $this->boolean('bernomor')) {
+                    $fail('QR bootcamp hanya tercetak bersama nomor. Aktifkan Bernomor atau matikan Pakai QR.');
+                }
+            }],
             'aktif' => ['required', 'boolean'],
         ];
     }

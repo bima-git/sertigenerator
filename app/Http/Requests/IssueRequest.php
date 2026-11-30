@@ -43,7 +43,7 @@ class IssueRequest extends FormRequest
 
             // Khusus Bootcamp / Magang
             'program' => ['required_if:jenis,bootcamp', 'nullable', 'string', 'max:150'],
-            'perusahaan' => ['required_if:jenis,bootcamp', 'nullable', 'string', 'max:150'],
+            'perusahaan' => ['nullable', 'string', 'max:150'], // Hanya dicatat; tidak tercetak di sertifikat.
             'tanggal_mulai' => ['required_if:jenis,bootcamp', 'nullable', 'date'],
             'tanggal_selesai' => ['required_if:jenis,bootcamp', 'nullable', 'date', 'after_or_equal:tanggal_mulai'],
         ];
@@ -66,8 +66,8 @@ class IssueRequest extends FormRequest
             'nama_peserta.regex' => 'Nama hanya boleh berisi huruf, spasi, titik, koma, apostrof, dan tanda hubung.',
             'tanggal_terbit.required' => 'Tanggal terbit wajib diisi.',
             'tanggal_terbit.date' => 'Format tanggal terbit tidak valid.',
+            'judul_cetak.max' => 'Judul pada sertifikat maksimal 200 karakter.',
             'program.required_if' => 'Nama program wajib diisi untuk jenis bootcamp/magang.',
-            'perusahaan.required_if' => 'Perusahaan penempatan wajib diisi untuk jenis bootcamp/magang.',
             'tanggal_mulai.required_if' => 'Tanggal mulai wajib diisi untuk jenis bootcamp/magang.',
             'tanggal_selesai.required_if' => 'Tanggal selesai wajib diisi untuk jenis bootcamp/magang.',
             'tanggal_selesai.after_or_equal' => 'Tanggal selesai tidak boleh sebelum tanggal mulai.',

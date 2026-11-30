@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Pdf;
 
+use App\DTO\FitResult;
 use App\Enums\CertificateMode;
 use App\Exceptions\RenderException;
+use App\Exceptions\TextOverflowException;
 use App\Services\LayoutConfig;
 use App\Services\TcpdfTextMeasurer;
 use App\Services\TextFitter;
@@ -38,7 +40,7 @@ final class CertificateRenderer
         ?string $versiLayout = null,
         ?string $watermarkText = null,
     ): string {
-        $layout = $this->layouts->get($jenis, $versiLayout);
+        $layout = $this->layouts->get(LayoutConfig::kunci($jenis, ! empty($data['nomor_lengkap'])), $versiLayout);
 
         $pdf = $this->newDocument($layout, $jenis, $mode, (string) ($data['nama_peserta'] ?? ''));
 
@@ -95,16 +97,11 @@ final class CertificateRenderer
                 continue;
             }
 
-            $fitter = new TextFitter(new TcpdfTextMeasurer($pdf, $family, $style));
+            $hasil = $this->pas($pdf, $element, $teks, $family, $style);
 
-            $hasil = $fitter->fit(
-                $teks,
-                (float) $element['max_w'],
-                (float) $element['size'],
-                (float) $element['min_size'],
-                (int) ($element['max_lines'] ?? 1),
-                (bool) ($element['balance'] ?? true),
-            );
+            if (isset($element['kata_tebal'])) {
+                $element['font_tebal'] = $this->resolveBoldFont($layout);
+            }
 
             $this->drawFit($pdf, $element, $hasil->lines, $hasil->size, $family, $style);
         }
@@ -112,6 +109,48 @@ final class CertificateRenderer
         $this->drawWatermark($pdf, $mode, $watermarkText);
 
         return (string) $pdf->Output('sertifikat.pdf', 'S');
+    }
+
+    /**
+     * Baris judul kegiatan seminar setelah dipas, sama dengan yang akan tercetak.
+     * Dipakai panel ringkasan form (Design System 8.3).
+     *
+     * @return list<string>
+     */
+    public function barisJudulSeminar(string $judul): array
+    {
+        $layout = $this->layouts->get('seminar');
+        $element = $layout['elements']['judul_kegiatan'];
+        $pdf = $this->newDocument($layout, 'seminar', CertificateMode::Pratinjau, '');
+        [$family, $style] = $this->fontElemen($layout, $element);
+
+        return $this->pas($pdf, $element, $judul, $family, $style)->lines;
+    }
+
+    /**
+     * @param  array<string, mixed>  $element
+     */
+    private function pas(TCPDF $pdf, array $element, string $teks, string $family, string $style): FitResult
+    {
+        $fitter = new TextFitter(new TcpdfTextMeasurer($pdf, $family, $style));
+
+        // 'min_satu_baris': kecilkan huruf dulu agar tetap satu baris; baru dipecah bila tidak cukup.
+        if (isset($element['min_satu_baris'])) {
+            try {
+                return $fitter->fit($teks, (float) $element['max_w'], (float) $element['size'], (float) $element['min_satu_baris']);
+            } catch (TextOverflowException) {
+                // Terlalu panjang untuk satu baris: pakai aturan banyak baris di bawah.
+            }
+        }
+
+        return $fitter->fit(
+            $teks,
+            (float) $element['max_w'],
+            (float) $element['size'],
+            (float) $element['min_size'],
+            (int) ($element['max_lines'] ?? 1),
+            (bool) ($element['balance'] ?? true),
+        );
     }
 
     /**
@@ -456,10 +495,15 @@ final class CertificateRenderer
                 $size,
                 $family,
                 $style,
+                (string) ($element['kata_tebal'] ?? ''),
+                $element['font_tebal'] ?? null,
             );
         }
     }
 
+    /**
+     * @param  array{0: string, 1: string}|null  $fontTebal  Font untuk $kataTebal di tengah baris.
+     */
     private function drawLine(
         TCPDF $pdf,
         float $x,
@@ -469,14 +513,25 @@ final class CertificateRenderer
         float $size,
         string $family,
         string $style,
+        string $kataTebal = '',
+        ?array $fontTebal = null,
     ): void {
-        $pdf->SetFont($family, $style, $size);
+        $bagian = [[$teks, $family, $style]];
 
-        $lebar = (float) $pdf->GetStringWidth($teks, $family, $style, $size);
-        $kiri = $align === 'C' ? $x - $lebar / 2 : $x;
-        $ascent = (float) $pdf->getFontAscent($family, $style, $size);
+        if ($kataTebal !== '' && $fontTebal !== null && str_contains($teks, $kataTebal)) {
+            [$depan, $belakang] = explode($kataTebal, $teks, 2);
+            $bagian = [[$depan, $family, $style], [$kataTebal, ...$fontTebal], [$belakang, $family, $style]];
+        }
 
-        $pdf->Text($kiri, $baseline - $ascent, $teks, calign: 'T', valign: 'T');
+        $lebar = array_map(fn (array $b): float => (float) $pdf->GetStringWidth($b[0], $b[1], $b[2], $size), $bagian);
+        $kiri = $align === 'C' ? $x - array_sum($lebar) / 2 : $x;
+
+        foreach ($bagian as $i => [$potongan, $keluarga, $gaya]) {
+            $pdf->SetFont($keluarga, $gaya, $size);
+            $ascent = (float) $pdf->getFontAscent($keluarga, $gaya, $size);
+            $pdf->Text($kiri, $baseline - $ascent, $potongan, calign: 'T', valign: 'T');
+            $kiri += $lebar[$i];
+        }
     }
 
     /**
@@ -563,7 +618,12 @@ final class CertificateRenderer
             $geser = $baris % 2 === 0 ? 0.0 : $jarakX / 2;
 
             for ($x = $tengahX - $jari - $geser; $x <= $tengahX + $jari; $x += $jarakX) {
-                $pdf->Text($x - $lebar / 2, $y, $teks, calign: 'T', valign: 'T');
+                // Text() menjepit koordinat ke dalam halaman (negatif dihitung dari tepi seberang),
+                // sehingga petak di luar halaman menimpa petak lain. Posisi diatur lewat translasi.
+                $pdf->StartTransform();
+                $pdf->Translate($x - $lebar / 2, $y);
+                $pdf->Text(0, 0, $teks, calign: 'T', valign: 'T');
+                $pdf->StopTransform();
             }
 
             $baris++;

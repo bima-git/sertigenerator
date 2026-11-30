@@ -72,6 +72,19 @@ final class SampleCertificateData
                     'tanggal_kota' => $tanggal,
                 ],
             ],
+            [
+                'jenis' => 'bootcamp',
+                'berkas' => 'Sertifikat_Bootcamp_Bernomor_Siti_Nurhaliza_Putri.pdf',
+                'data' => [
+                    'nama_peserta' => 'Siti Nurhaliza Putri',
+                    'ujian' => 'Penetration Testing & Cyber Security Engineer',
+                    'bootcamp' => 'X-Code Bootcamp #15',
+                    'nomor_lengkap' => NumberGenerator::build('15', 1, 4, 'Bootcamp', $tanggalTerbit),
+                    'tanggal_mulai' => $this->dates->format('2026-08-03'),
+                    'tanggal_selesai' => $this->dates->format('2026-10-16'),
+                    'tanggal_kota' => $tanggal,
+                ],
+            ],
         ];
     }
 }

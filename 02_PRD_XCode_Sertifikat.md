@@ -73,7 +73,7 @@ Kebutuhan produk secara rinci: peran, kebutuhan fungsional, penomoran, PDF, data
 ### 3.1 Termasuk
 
 - Delapan modul: Autentikasi, Data Kegiatan, Form Penerbitan, Penomoran, Generator PDF, Riwayat, Pengguna, Audit.
-- Dua jenis sertifikat: Seminar/Webinar (bernomor, ber-QR) dan Bootcamp/Magang (tanpa nomor dan QR).
+- Dua jenis sertifikat: Seminar/Webinar (bernomor, ber-QR) dan Bootcamp/Magang (nomor dan QR diatur per kegiatan).
 - Satu sertifikat untuk satu peserta setiap kali penerbitan.
 - Seed daftar kegiatan dari dokumen aturan kode XCODE.
 - Halaman uji layout dengan garis bantu untuk kalibrasi koordinat.
@@ -123,7 +123,7 @@ Kebutuhan produk secara rinci: peran, kebutuhan fungsional, penomoran, PDF, data
 |---|---|---|
 | FM-01 | Pilihan jenis: Seminar/Webinar atau Bootcamp/Magang. | Mengganti jenis menampilkan field yang sesuai tanpa memuat ulang halaman. Server tetap memvalidasi ulang. |
 | FM-02 | Field seminar: kegiatan, nama peserta, seri, nomor urut, tanggal terbit. | Memilih kegiatan mengisi kode, judul, dan penerbit otomatis. |
-| FM-03 | Field bootcamp: bootcamp, program, nama peserta, perusahaan, tanggal mulai, tanggal selesai, tanggal terbit. | Program terisi dari program bawaan kegiatan dan dapat diubah. |
+| FM-03 | Field bootcamp: bootcamp, program, nama peserta, perusahaan (opsional, tidak tercetak), tanggal mulai, tanggal selesai, tanggal terbit. | Program terisi dari program bawaan kegiatan dan dapat diubah. |
 | FM-04 | Tanggal terbit bawaan hari ini menurut zona waktu Asia/Jakarta. | Dapat diubah. Tanggal lebih dari satu tahun dari hari ini memunculkan peringatan, bukan penolakan. |
 | FM-05 | Nomor urut terisi saran sistem dan dapat ditimpa. | Saran dihitung ulang saat kegiatan, seri, atau tanggal berubah. |
 | FM-06 | Pratinjau nomor lengkap tampil langsung di panel ringkasan. | Berubah saat field terkait berubah. |
@@ -157,7 +157,7 @@ Kebutuhan produk secara rinci: peran, kebutuhan fungsional, penomoran, PDF, data
 | PD-05 | Nama rata tengah di atas garis dan mengecil otomatis bila terlalu lebar. | Ukuran turun sampai batas minimum. Bila masih tidak muat, nama dipecah dua baris atau penerbitan ditolak dengan pesan. |
 | PD-06 | Judul kegiatan seminar satu baris, mengecil bila panjang. | Bila di batas minimum masih meluap, form menampilkan peringatan sebelum terbit. |
 | PD-07 | Seminar mencetak nomor di bawah `xcode.or.id`, QR, dan teks alamat verifikasi di bawah QR. | Posisi sama dengan sampel. |
-| PD-08 | Bootcamp mencetak dua baris subjudul dan paragraf dua baris. | Tanpa nomor dan QR. |
+| PD-08 | Bootcamp bernomor mencetak SERTIFIKAT BOOTCAMP: nama kegiatan dan program, nomor, QR, alamat verifikasi, dan masa partisipasi (contoh asli Bootcamp #15). Bootcamp tanpa nomor mencetak SERTIFIKAT PENCAPAIAN. | Posisi sama dengan sampel. Format dipilih dari `events.bernomor` (diputuskan 2026-11-30). |
 | PD-09 | Tanggal dicetak dalam bahasa Indonesia: `Yogyakarta, 24 Oktober 2026`. | Nama bulan dari tabel di kode, bukan dari locale server. |
 | PD-10 | Nama berkas `Sertifikat_{Jenis}_{Nama}.pdf`. | Karakter tidak aman dibuang. `Mu'ammal Hamidy` menjadi `Muammal_Hamidy`. |
 | PD-11 | Teks pada PDF dapat dipilih dan dicari. | Teks tidak diubah menjadi gambar. |
@@ -358,7 +358,7 @@ Skrip `database/seeders/EventSeeder.php` membaca daftar pada dokumen aturan kode
 
 - Bagian Sertifikat Seminar masuk sebagai jenis `seminar`, penerbit `Xcodetraining`, `bernomor=1`, `pakai_qr=1`. Contoh: kode `35` Koding Laravel: 20x Lebih Cepat dengan Hermes AI, kode `335` Penetration Testing + AI, kode `255` Ethical Web Hacking, Post Exploitation & Defense (+ GSOCKET).
 - Kode yang dipakai beberapa kegiatan (39, 59, 72, 74) dimasukkan apa adanya sebagai baris terpisah.
-- Bootcamp dimasukkan sebagai jenis `bootcamp` dengan `bernomor=0` dan `pakai_qr=0`.
+- Bootcamp dimasukkan sebagai jenis `bootcamp` dengan `bernomor=1` dan `pakai_qr=1`, mengikuti contoh asli X-Code Bootcamp #15.
 - Webinar Siber Expert Asia (`SiberExpert`) dan Cyber Sentinel Secure (`CSS`) tidak di-seed pada versi 1.
 - Format lama (kode surat 01 sampai 17, contoh tahun 2019) diabaikan.
 - Skrip dapat dijalankan berulang tanpa menggandakan baris dan menampilkan daftar baris yang gagal dibaca.

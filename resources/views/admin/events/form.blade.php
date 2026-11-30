@@ -58,20 +58,23 @@
                 <span class="switch-track"></span>
                 <span>
                     <span class="block text-sm font-medium text-fg">Bernomor</span>
-                    <span id="bernomor-hint" class="block text-xs text-muted" data-bernomor-hint>{{ $seminar ? 'Seminar/webinar wajib bernomor.' : 'Bawaan mati untuk bootcamp.' }}</span>
+                    <span id="bernomor-hint" class="block text-xs text-muted" data-bernomor-hint>{{ $seminar ? 'Seminar/webinar wajib bernomor.' : 'Mati: tercetak Sertifikat Pencapaian. Hidup: Sertifikat Bootcamp.' }}</span>
                 </span>
             </label>
             @error('bernomor')
                 <p class="error"><i class="ph-fill ph-warning-circle"></i>{{ $message }}</p>
             @enderror
         </div>
-        @foreach (['pakai_qr' => ['Pakai QR', 'Umumnya hanya seminar'], 'aktif' => ['Aktif', 'Muncul di form Terbitkan']] as $key => [$lbl, $hint])
+        @foreach (['pakai_qr' => ['Pakai QR', 'Hanya untuk kegiatan bernomor'], 'aktif' => ['Aktif', 'Muncul di form Terbitkan']] as $key => [$lbl, $hint])
+            <div class="grid content-start gap-2">
             <label class="switch">
                 <input type="hidden" name="{{ $key }}" value="0">
                 <input type="checkbox" name="{{ $key }}" value="1" @checked($v($key, $key === 'aktif' || $jenis === 'seminar'))>
                 <span class="switch-track"></span>
                 <span><span class="block text-sm font-medium text-fg">{{ $lbl }}</span><span class="block text-xs text-muted">{{ $hint }}</span></span>
             </label>
+            @error($key) <p class="error"><i class="ph-fill ph-warning-circle"></i>{{ $message }}</p> @enderror
+            </div>
         @endforeach
     </div>
     @if ($seminarLamaTanpaNomor)
@@ -117,7 +120,7 @@
         } else {
             checkbox.disabled = false;
             hidden.value = '0';
-            hint.textContent = 'Bawaan mati untuk bootcamp.';
+            hint.textContent = 'Mati: tercetak Sertifikat Pencapaian. Hidup: Sertifikat Bootcamp.';
         }
 
         if (legacy) legacy.hidden = !seminar;

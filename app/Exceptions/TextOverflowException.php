@@ -25,6 +25,7 @@ class TextOverflowException extends RenderException
             }
         }
 
-        return 'judul_cetak';
+        // Subjudul bootcamp tanpa nomor dicetak sebagai "Ujian {program}".
+        return $this->text === 'Ujian '.trim((string) $request->input('program')) ? 'program' : 'judul_cetak';
     }
 }

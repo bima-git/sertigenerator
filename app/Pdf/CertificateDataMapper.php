@@ -12,7 +12,7 @@ use App\Services\DateId;
  *
  * Kunci yang dihasilkan adalah kunci yang dibaca elemen di config/layout:
  * nama_peserta, nomor_lengkap, tanggal_kota, dan judul_cetak (seminar) atau
- * bootcamp + ujian (bootcamp). Snapshot data_cetak dipakai lebih dahulu agar
+ * bootcamp + ujian + tanggal_mulai + tanggal_selesai (bootcamp). Snapshot data_cetak dipakai lebih dahulu agar
  * unduh ulang mencetak teks yang sama dengan saat penerbitan.
  */
 final class CertificateDataMapper
@@ -59,6 +59,15 @@ final class CertificateDataMapper
             ?? $this->teks($cetak['program'] ?? null)
             ?? $this->teks($event?->program_default)
             ?? '';
+
+        // Hanya layout bootcamp bernomor yang mencetak masa partisipasi.
+        foreach (['tanggal_mulai', 'tanggal_selesai'] as $kunci) {
+            $tanggal = $this->teks($cetak[$kunci] ?? null);
+
+            if ($tanggal !== null) {
+                $data[$kunci] = $this->dateId->format($tanggal);
+            }
+        }
 
         return $data;
     }
