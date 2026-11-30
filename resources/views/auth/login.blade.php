@@ -37,7 +37,7 @@
                 <button type="button" class="btn btn-icon absolute right-1.5 top-1/2 -translate-y-1/2" data-toggle-password="password" aria-label="Tampilkan kata sandi"><i class="ph ph-eye"></i></button>
             </div>
         </div>
-        <button class="btn btn-primary btn-lg w-full mt-2 group" data-loading-text="Memeriksa" @if (session('locked_seconds')) disabled @endif>
+        <button class="btn btn-primary btn-lg w-full mt-2 group" data-loading-text="Memeriksa" @if (session('locked_seconds')) disabled data-unlock-after="{{ session('locked_seconds') }}" @endif>
             <span data-label>Masuk</span><i class="ph ph-arrow-right transition-transform group-hover:translate-x-1"></i>
         </button>
         @if (session('locked_seconds'))

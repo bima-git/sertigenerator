@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Certificate;
 use App\Models\User;
+use App\Services\PdfRenderer;
 use Database\Seeders\DemoDataSeeder;
 use Database\Seeders\EventSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -16,7 +17,7 @@ class DemoDataSeederTest extends TestCase
     public function test_mengisi_sertifikat_contoh_sekali_saja(): void
     {
         // Render PDF sungguhan sudah diuji di tempat lain; di sini cukup PDF tiruan supaya cepat.
-        $this->mock(\App\Services\PdfRenderer::class, fn ($m) => $m->shouldReceive('render')->andReturn('%PDF-1.4'));
+        $this->mock(PdfRenderer::class, fn ($m) => $m->shouldReceive('render')->andReturn('%PDF-1.4'));
         User::factory()->admin()->create();
         $this->seed(EventSeeder::class);
 

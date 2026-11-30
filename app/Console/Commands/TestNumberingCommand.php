@@ -27,12 +27,12 @@ class TestNumberingCommand extends Command
      */
     public function handle(NumberAllocator $allocator): int
     {
-        $this->info("====================================================");
-        $this->info("   PENGUJIAN MANUAL LOGIKA PENOMORAN (MODUL BIMA)   ");
+        $this->info('====================================================');
+        $this->info('   PENGUJIAN MANUAL LOGIKA PENOMORAN (MODUL BIMA)   ');
         $this->info("====================================================\n");
 
         // 1. Demo Helper Romawi
-        $this->comment("1. Uji Helper Romawi (Roman::fromMonth):");
+        $this->comment('1. Uji Helper Romawi (Roman::fromMonth):');
         $bulanContoh = [1 => 'Januari', 5 => 'Mei', 10 => 'Oktober', 12 => 'Desember'];
         $romawiRows = [];
         foreach ($bulanContoh as $b => $nama) {
@@ -42,7 +42,7 @@ class TestNumberingCommand extends Command
 
         // 2. Demo NumberGenerator (Kasus PRD 5.3)
         $this->newLine();
-        $this->comment("2. Uji Generator Nomor Sesuai Kasus Wajib PRD 5.3:");
+        $this->comment('2. Uji Generator Nomor Sesuai Kasus Wajib PRD 5.3:');
         $sampleCases = [
             ['35', 1, 3, 'Xcodetraining', '2026-10-24'],
             ['35', 1, 9, 'Xcodetraining', '2026-10-24'],
@@ -61,7 +61,7 @@ class TestNumberingCommand extends Command
 
         // 3. Demo Alokasi Nomor & Integritas Basis Data
         $this->newLine();
-        $this->comment("3. Uji Simulasi Alokasi Nomor di Basis Data (NumberAllocator):");
+        $this->comment('3. Uji Simulasi Alokasi Nomor di Basis Data (NumberAllocator):');
 
         // Pastikan ada user dummy
         $user = User::first() ?? User::create([
@@ -105,7 +105,7 @@ class TestNumberingCommand extends Command
                 'dibuat_oleh' => $user->id,
             ]
         );
-        $this->line("   - Berhasil menerbitkan sertifikat #1 untuk [Budi Santoso]");
+        $this->line('   - Berhasil menerbitkan sertifikat #1 untuk [Budi Santoso]');
 
         // Cek saran nomor kedua
         $saranKedua = $allocator->suggest($event, 1, '2026-10-24');
@@ -131,19 +131,19 @@ class TestNumberingCommand extends Command
                 'dibuat_oleh' => $user->id,
             ]
         );
-        $this->warn("   - Sertifikat #2 atas nama [Siti Rahma] DIBATALKAN oleh Admin.");
+        $this->warn('   - Sertifikat #2 atas nama [Siti Rahma] DIBATALKAN oleh Admin.');
 
         // Cek saran nomor ketiga (membuktikan nomor batal tidak dipakai ulang)
         $saranKetiga = $allocator->suggest($event, 1, '2026-10-24');
         $this->line("   - Saran nomor ketiga (bukti nomor batal tidak dipakai ulang): <info>{$saranKetiga['nomor_lengkap']}</info>");
 
         $this->newLine();
-        $this->info("✅ Semua alur penomoran dan alokasi berjalan 100% normal!");
+        $this->info('✅ Semua alur penomoran dan alokasi berjalan 100% normal!');
 
         // Mode interaktif jika diminta
         if ($this->option('interactive')) {
             $this->newLine();
-            $this->info("--- Mode Interaktif Penomoran ---");
+            $this->info('--- Mode Interaktif Penomoran ---');
             $kode = $this->ask('Masukkan Kode Kegiatan (misal: 35)', '35');
             $penerbit = $this->ask('Masukkan Nama Penerbit (misal: Xcodetraining)', 'Xcodetraining');
             $seri = (int) $this->ask('Masukkan Nomor Seri (default: 1)', '1');

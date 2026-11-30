@@ -11,12 +11,7 @@ class AuditLogger
     /**
      * Mencatat peristiwa penting ke tabel audit_logs.
      *
-     * @param User|int|null $user
-     * @param string $aksi
-     * @param int|null $targetId
-     * @param array<string, mixed>|null $detail
-     * @param string|null $ip
-     * @return AuditLog
+     * @param  array<string, mixed>|null  $detail
      */
     public function log(
         User|int|null $user,

@@ -67,6 +67,9 @@ return [
 
     'timezone' => 'Asia/Jakarta',
 
+    /* Kota pada baris tanggal sertifikat, misalnya "Yogyakarta, 24 Oktober 2026". */
+    'kota_terbit' => env('KOTA_TERBIT', 'Yogyakarta'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Locale Configuration

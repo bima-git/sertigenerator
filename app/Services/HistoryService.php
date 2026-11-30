@@ -17,8 +17,6 @@ class HistoryService
      * Mengunduh ulang PDF sertifikat dari salinan data_cetak yang tersimpan.
      * Jika sertifikat berstatus dibatalkan, PDF otomatis diberi tanda air DIBATALKAN.
      *
-     * @param Certificate|int $certificate
-     * @param User|int|null $user
      * @return array{certificate: Certificate, filename: string, pdf: string}
      */
     public function download(Certificate|int $certificate, User|int|null $user = null): array
@@ -37,7 +35,7 @@ class HistoryService
 
         // Catat jejak audit unduh ulang
         $this->auditLogger->log($userId, 'unduh_ulang', $certificate->id, [
-            'nomor'  => $certificate->nomor_lengkap,
+            'nomor' => $certificate->nomor_lengkap,
             'status' => $certificate->status,
         ]);
 
@@ -45,8 +43,8 @@ class HistoryService
 
         return [
             'certificate' => $certificate,
-            'filename'    => $filename,
-            'pdf'         => $pdf,
+            'filename' => $filename,
+            'pdf' => $pdf,
         ];
     }
 
@@ -58,10 +56,6 @@ class HistoryService
      * - Baris tidak dihapus dari database
      * - Nomor urut tidak boleh dipakai ulang
      *
-     * @param Certificate|int $certificate
-     * @param string $alasan
-     * @param User|int $admin
-     * @return Certificate
      *
      * @throws InvalidArgumentException
      */
@@ -87,14 +81,14 @@ class HistoryService
         }
 
         $certificate->update([
-            'status'          => 'dibatalkan',
-            'alasan_batal'    => $alasan,
+            'status' => 'dibatalkan',
+            'alasan_batal' => $alasan,
             'dibatalkan_oleh' => $adminUser->id,
             'dibatalkan_pada' => now(),
         ]);
 
         $this->auditLogger->log($adminUser->id, 'batal', $certificate->id, [
-            'nomor'  => $certificate->nomor_lengkap,
+            'nomor' => $certificate->nomor_lengkap,
             'alasan' => $alasan,
         ]);
 

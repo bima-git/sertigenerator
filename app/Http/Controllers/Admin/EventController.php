@@ -28,7 +28,7 @@ class EventController extends Controller
             ->when($request->query('q'), function ($q, $s) {
                 $q->where(function ($w) use ($s) {
                     $w->where('kode', 'like', "%{$s}%")
-                      ->orWhere('judul', 'like', "%{$s}%");
+                        ->orWhere('judul', 'like', "%{$s}%");
                 });
             })
             ->orderByDesc('aktif')

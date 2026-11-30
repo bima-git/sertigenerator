@@ -7,6 +7,8 @@ use App\Models\Event;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\MessageBag;
+use Illuminate\Support\ViewErrorBag;
 use Tests\TestCase;
 
 /**
@@ -83,7 +85,7 @@ class PrdCompletionTest extends TestCase
 
     public function test_fm10_form_menampilkan_ringkasan_kesalahan_dari_server(): void
     {
-        $this->withSession(['errors' => (new \Illuminate\Support\ViewErrorBag)->put('default', new \Illuminate\Support\MessageBag(['nama_peserta' => ['Nama wajib diisi.']]))])
+        $this->withSession(['errors' => (new ViewErrorBag)->put('default', new MessageBag(['nama_peserta' => ['Nama wajib diisi.']]))])
             ->get(route('issue.form'))
             ->assertOk()->assertSee('Ada isian yang perlu diperbaiki')->assertSee('Nama wajib diisi.');
     }

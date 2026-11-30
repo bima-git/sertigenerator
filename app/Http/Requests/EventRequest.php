@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Closure;
+use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
 class EventRequest extends FormRequest
@@ -34,7 +35,7 @@ class EventRequest extends FormRequest
     /**
      * Dapatkan aturan validasi yang berlaku untuk permintaan ini.
      *
-     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
+     * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
     {

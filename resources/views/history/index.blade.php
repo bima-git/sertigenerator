@@ -93,16 +93,18 @@
 
 {{-- Saringan --}}
 <form method="GET" data-live class="card mt-5 p-4 sm:p-5 grid gap-4" data-reveal style="--i:7" role="search">
-    <div class="grid gap-3 md:grid-cols-[1fr_auto_auto_auto]">
+    <div class="grid gap-3 md:grid-cols-[1fr_auto_auto_auto] md:items-end">
         <div class="relative">
             <label for="q" class="sr-only">Cari nama, nomor, atau kegiatan</label>
             <i class="ph ph-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-muted pointer-events-none"></i>
             <input id="q" name="q" value="{{ request('q') }}" class="input pl-10" placeholder="Cari nama, nomor, atau kegiatan">
         </div>
-        <label class="sr-only" for="dari">Dari tanggal</label>
-        <input id="dari" name="dari" type="date" class="input" value="{{ request('dari') }}" title="Dari tanggal">
-        <label class="sr-only" for="sampai">Sampai tanggal</label>
-        <input id="sampai" name="sampai" type="date" class="input" value="{{ request('sampai') }}" title="Sampai tanggal">
+        <label class="grid gap-1 text-xs font-medium text-muted" for="dari">Dari tanggal
+            <input id="dari" name="dari" type="date" class="input" value="{{ request('dari') }}">
+        </label>
+        <label class="grid gap-1 text-xs font-medium text-muted" for="sampai">Sampai tanggal
+            <input id="sampai" name="sampai" type="date" class="input" value="{{ request('sampai') }}">
+        </label>
         <button class="btn btn-primary"><i class="ph ph-funnel"></i>Cari</button>
     </div>
     <div class="flex gap-2 overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0 pb-1">
@@ -155,7 +157,7 @@
                                 @if ($c->nomor_lengkap)
                                     <span class="inline-flex items-center gap-1">
                                         <span class="num text-[13px] text-fg">{{ $c->nomor_lengkap }}</span>
-                                        <button type="button" class="btn btn-icon !size-8" data-copy="{{ $c->nomor_lengkap }}" aria-label="Salin nomor {{ $c->nomor_lengkap }}"><i class="ph ph-copy"></i></button>
+                                        <button type="button" class="btn btn-icon" data-copy="{{ $c->nomor_lengkap }}" aria-label="Salin nomor {{ $c->nomor_lengkap }}"><i class="ph ph-copy"></i></button>
                                     </span>
                                 @else
                                     <span class="text-muted">Tanpa nomor</span>

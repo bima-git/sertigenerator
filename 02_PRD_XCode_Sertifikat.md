@@ -58,7 +58,7 @@ Kebutuhan produk secara rinci: peran, kebutuhan fungsional, penomoran, PDF, data
 | Admin | Menjaga data master dan akses | Semua hak operator, kelola kegiatan, kelola pengguna, batalkan sertifikat, uji layout, lihat audit |
 | Peserta | Menerima sertifikat yang benar | Tidak memiliki akun. Hanya menerima berkas dari operator |
 
-**[ASUMSI]** Satu akun memegang satu peran. Login memakai username dan kata sandi, tanpa SSO.
+**[ASUMSI]** Satu akun memegang satu peran. Login memakai email atau username dan kata sandi (diputuskan 2026-11-27), tanpa SSO.
 
 ### 2.1 Persona
 
@@ -272,7 +272,8 @@ Status disimpan sebagai nilai terbatas: `CertificateStatus` (Terbit, Dibatalkan)
 CREATE TABLE users (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   username VARCHAR(50) NOT NULL UNIQUE,
-  password_hash VARCHAR(255) NOT NULL,
+  email VARCHAR(255) NULL UNIQUE,             -- boleh kosong selama masa transisi
+  password VARCHAR(255) NOT NULL,
   nama VARCHAR(100) NOT NULL,
   peran ENUM('operator','admin') NOT NULL DEFAULT 'operator',
   aktif TINYINT(1) NOT NULL DEFAULT 1,

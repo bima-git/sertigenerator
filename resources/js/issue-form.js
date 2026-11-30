@@ -328,13 +328,14 @@ export function initIssueForm() {
 
     function renderWarnings(bernomor, badDates) {
         const w = [];
-        if (suggestion && bernomor && suggestion.is_available === false) w.push(['danger', `Nomor urut ${f.urut.value} sudah dipakai. Gunakan nomor urut ${suggestion.urut_saran}.`]);
+        if (suggestion && bernomor && suggestion.is_available === false) w.push(['danger', `Nomor ${suggestion.nomor_lengkap} sudah dipakai${suggestion.dipakai_oleh ? ` oleh ${suggestion.dipakai_oleh}` : ''}. Gunakan nomor urut ${suggestion.urut_saran}.`]);
         if (f.terbit.value && Math.abs(new Date(f.terbit.value) - Date.now()) > 365 * 864e5) w.push(['warning', 'Tanggal terbit lebih dari satu tahun dari hari ini.']);
-        if (overflow) w.push(['danger', `${FIELD_LABEL[overflow] ?? 'Teks'} tidak muat di sertifikat walau huruf sudah diperkecil. Persingkat dulu sebelum menerbitkan.`]);
+        if (overflow === 'judul_cetak') w.push(['danger', 'Judul terlalu panjang untuk muat di sertifikat. Persingkat pada kolom Judul pada sertifikat.']);
+        else if (overflow) w.push(['danger', `${FIELD_LABEL[overflow] ?? 'Teks'} tidak muat di sertifikat walau huruf sudah diperkecil. Persingkat dulu sebelum menerbitkan.`]);
         else if (f.nama.value.length > 50) w.push(['warning', 'Nama sangat panjang, ukuran huruf di sertifikat akan mengecil.']);
         if (sameName.length) {
-            const nomor = sameName.map((c) => c.nomor ? `${c.nomor} (${c.tanggal})` : c.tanggal).join(', ');
-            w.push(['warning', `Nama ini sudah pernah diterbitkan pada kegiatan ini: ${nomor}. Periksa agar tidak ganda; kamu tetap boleh melanjutkan.`]);
+            const nomor = sameName.map((c) => c.nomor ? `nomor ${c.nomor}` : `tanggal ${c.tanggal}`).join(', ');
+            w.push(['warning', `${f.nama.value.trim()} sudah punya sertifikat pada kegiatan ini dengan ${nomor}. Lanjutkan hanya bila ini orang yang berbeda atau memang perlu diterbitkan ulang.`]);
         }
         if (badDates) w.push(['danger', 'Tanggal selesai tidak boleh sebelum tanggal mulai.']);
         if (f.nama.value && !/^[\p{L}\s.,'\-]+$/u.test(f.nama.value)) w.push(['danger', 'Nama hanya boleh berisi huruf, spasi, titik, koma, apostrof, dan tanda hubung.']);
@@ -433,13 +434,27 @@ export function initIssueForm() {
             toast('Periksa kembali isian yang ditandai.', 'warning');
         } else if (ex.response?.status === 419) {
             toast('Sesi form berakhir. Muat ulang halaman lalu coba lagi.', 'danger');
+        } else if (ex.response?.status === 401) {
+            toast('Sesi Anda berakhir. Silakan masuk lagi.', 'danger');
+            setTimeout(() => location.assign('/masuk'), 2500);
+        } else if (ex.response?.status === 429) {
+            toast(`Terlalu banyak permintaan. Coba lagi dalam ${ex.response.headers['retry-after'] ?? 60} detik.`, 'warning');
         } else {
             toast(body.message && ex.response?.status < 500
                 ? body.message
-                : 'Sertifikat belum bisa dibuat dan nomor tidak terpakai. Coba lagi. Bila berulang, hubungi admin.', 'danger');
+                : `Sertifikat belum bisa dibuat dan nomor tidak terpakai. Coba lagi. Bila berulang, hubungi admin${body.ref ? ` dengan kode ${body.ref}` : ''}.`, 'danger');
             requestSuggestion();
         }
     }
+
+    /* Lihat Layout Contoh: PDF contoh jenis yang sedang dipilih, dimuat saat dialog dibuka. */
+    const layoutModal = document.getElementById('layout-modal');
+    layoutModal?.addEventListener('modal:open', () => {
+        const url = layoutModal.dataset.url.replace('__jenis__', jenis);
+        layoutModal.querySelector('iframe').src = `${url}#view=Fit&navpanes=0`;
+        layoutModal.querySelector('a').href = url;
+        layoutModal.querySelector('[data-layout-jenis]').textContent = jenis === 'seminar' ? 'Seminar/Webinar' : 'Bootcamp/Magang';
+    });
 
     /* FM-10: ringkasan kesalahan di atas form, tiap butir membawa ke field-nya. */
     function showSummary(items) {

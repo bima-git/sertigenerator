@@ -4,6 +4,4 @@ namespace App\Exceptions;
 
 use Exception;
 
-class DuplicateNumberException extends Exception
-{
-}
+class DuplicateNumberException extends Exception {}

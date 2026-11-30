@@ -17,7 +17,9 @@ class ConcurrencyAndEdgeCasesTest extends TestCase
     use RefreshDatabase;
 
     private User $user;
+
     private Event $seminarEvent;
+
     private IssueService $issueService;
 
     protected function setUp(): void
@@ -27,13 +29,13 @@ class ConcurrencyAndEdgeCasesTest extends TestCase
         $this->user = User::factory()->create();
 
         $this->seminarEvent = Event::create([
-            'kode'     => '35',
-            'judul'    => 'Koding Laravel: 20x Lebih Cepat dengan Hermes AI',
-            'jenis'    => 'seminar',
+            'kode' => '35',
+            'judul' => 'Koding Laravel: 20x Lebih Cepat dengan Hermes AI',
+            'jenis' => 'seminar',
             'penerbit' => 'Xcodetraining',
             'bernomor' => true,
             'pakai_qr' => true,
-            'aktif'    => true,
+            'aktif' => true,
         ]);
 
         $this->issueService = app(IssueService::class);
@@ -51,11 +53,11 @@ class ConcurrencyAndEdgeCasesTest extends TestCase
 
         for ($i = 1; $i <= $totalRequests; $i++) {
             $payload = [
-                'jenis'          => 'seminar',
-                'event_id'       => $this->seminarEvent->id,
-                'nama_peserta'   => "Peserta Uji {$i}",
+                'jenis' => 'seminar',
+                'event_id' => $this->seminarEvent->id,
+                'nama_peserta' => "Peserta Uji {$i}",
                 'tanggal_terbit' => '2026-10-24',
-                'seri'           => 1,
+                'seri' => 1,
             ];
 
             $result = $this->issueService->issue($payload, $this->user);
@@ -86,21 +88,21 @@ class ConcurrencyAndEdgeCasesTest extends TestCase
     {
         $extremeNames = [
             "Mu'ammal Hamidy", // Nama dengan apostrof
-            "Dr. Ir. H. Alexander van der Bellen, S.T., M.Kom.", // Nama panjang bergelar
-            "Akrom Masani Iksanul Amri", // Nama asli sertifikat bootcamp
-            "Arief Soekardi, M.Cs.", // Nama seminar asli
-            "René François-Guillaume de Charette", // Karakter Latin dan tanda hubung
-            "Nama Sangat Panjang Maksimum Tujuh Puluh Karakter Untuk Menguji Layout X", // Tepat 70 karakter
-            "Al", // Nama pendek (2 karakter)
+            'Dr. Ir. H. Alexander van der Bellen, S.T., M.Kom.', // Nama panjang bergelar
+            'Akrom Masani Iksanul Amri', // Nama asli sertifikat bootcamp
+            'Arief Soekardi, M.Cs.', // Nama seminar asli
+            'René François-Guillaume de Charette', // Karakter Latin dan tanda hubung
+            'Nama Sangat Panjang Maksimum Tujuh Puluh Karakter Untuk Menguji Layout X', // Tepat 70 karakter
+            'Al', // Nama pendek (2 karakter)
         ];
 
         foreach ($extremeNames as $index => $nama) {
             $payload = [
-                'jenis'          => 'seminar',
-                'event_id'       => $this->seminarEvent->id,
-                'nama_peserta'   => $nama,
+                'jenis' => 'seminar',
+                'event_id' => $this->seminarEvent->id,
+                'nama_peserta' => $nama,
                 'tanggal_terbit' => '2026-10-24',
-                'seri'           => 1,
+                'seri' => 1,
             ];
 
             $result = $this->issueService->issue($payload, $this->user);
@@ -131,18 +133,18 @@ class ConcurrencyAndEdgeCasesTest extends TestCase
                 $this->assertSame($i, $nextUrut);
 
                 Certificate::create([
-                    'event_id'       => $event->id,
-                    'jenis'          => 'seminar',
-                    'seri'           => 1,
-                    'urut'           => $nextUrut,
-                    'tahun'          => 2026,
-                    'nomor_lengkap'  => NumberGenerator::build($event->kode, 1, $nextUrut, $event->penerbit, '2026-10-24'),
-                    'nama_peserta'   => "Peserta {$i}",
+                    'event_id' => $event->id,
+                    'jenis' => 'seminar',
+                    'seri' => 1,
+                    'urut' => $nextUrut,
+                    'tahun' => 2026,
+                    'nomor_lengkap' => NumberGenerator::build($event->kode, 1, $nextUrut, $event->penerbit, '2026-10-24'),
+                    'nama_peserta' => "Peserta {$i}",
                     'tanggal_terbit' => '2026-10-24',
-                    'data_cetak'     => ['judul' => $event->judul],
-                    'versi_layout'   => '1.0',
-                    'status'         => 'terbit',
-                    'dibuat_oleh'    => $this->user->id,
+                    'data_cetak' => ['judul' => $event->judul],
+                    'versi_layout' => '1.0',
+                    'status' => 'terbit',
+                    'dibuat_oleh' => $this->user->id,
                 ]);
             });
         }
