@@ -74,8 +74,9 @@
             </div>
 
             <div class="field md:col-span-2" data-for="bootcamp">
-                <label for="perusahaan" class="label">Perusahaan penempatan</label>
+                <label for="perusahaan" class="label">Perusahaan penempatan <span class="font-normal text-muted">(opsional)</span></label>
                 <input id="perusahaan" name="perusahaan" class="input" maxlength="150" value="{{ old('perusahaan') }}" placeholder="PT Teknologi Keamanan Digital" @error('perusahaan') aria-invalid="true" @enderror>
+                <p class="hint">Disimpan di riwayat, tidak tercetak di sertifikat.</p>
                 @error('perusahaan') <p class="error"><i class="ph-fill ph-warning-circle"></i>{{ $message }}</p> @enderror
             </div>
             <div class="field" data-for="bootcamp">
@@ -89,6 +90,8 @@
                 <p id="selesai-error" class="error" hidden><i class="ph-fill ph-warning-circle"></i>Tanggal selesai tidak boleh sebelum tanggal mulai.</p>
                 @error('tanggal_selesai') <p class="error"><i class="ph-fill ph-warning-circle"></i>{{ $message }}</p> @enderror
             </div>
+
+            <p id="tanggal-note" class="hint md:col-span-2 -mt-2" hidden>Bootcamp tanpa nomor mencetak Sertifikat Pencapaian: tanggal mulai dan selesai hanya disimpan di riwayat.</p>
 
             {{-- Penomoran --}}
             <div class="field" data-numbered>
@@ -141,7 +144,9 @@
                 </div>
                 <div>
                     <dt class="text-muted">Judul tercetak</dt>
-                    <dd id="sum-title" class="mt-1 text-fg leading-relaxed">Pilih kegiatan untuk melihat judul.</dd>
+                    <dd id="sum-title" class="mt-1 text-fg leading-relaxed whitespace-pre-line"
+                        data-bernomor="{{ config('layout.bootcamp_bernomor.elements.judul_besar.text') }}"
+                        data-tanpa-nomor="{{ config('layout.bootcamp.elements.judul_besar.text') }}">Pilih kegiatan untuk melihat judul.</dd>
                 </div>
                 <div data-warnings hidden>
                     <dt class="text-muted mb-2">Peringatan</dt>

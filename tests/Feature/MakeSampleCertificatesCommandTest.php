@@ -26,7 +26,7 @@ final class MakeSampleCertificatesCommandTest extends TestCase
         parent::tearDown();
     }
 
-    public function test_creates_four_sample_pdfs(): void
+    public function test_creates_all_sample_pdfs(): void
     {
         $this->artisan('certificates:make-samples', ['--output' => $this->folder])
             ->assertExitCode(0);
@@ -35,7 +35,7 @@ final class MakeSampleCertificatesCommandTest extends TestCase
 
         $berkas = File::files($this->folder);
 
-        $this->assertCount(4, $berkas);
+        $this->assertCount(5, $berkas);
 
         foreach ($berkas as $file) {
             $this->assertStringStartsWith('%PDF-', (string) file_get_contents($file->getPathname()));
@@ -46,6 +46,7 @@ final class MakeSampleCertificatesCommandTest extends TestCase
             'Sertifikat_Seminar_Mourice.pdf',
             'Sertifikat_Seminar_Muammal_Hamidy.pdf',
             'Sertifikat_Bootcamp_Akrom_Masani_Iksanul_Amri.pdf',
+            'Sertifikat_Bootcamp_Bernomor_Siti_Nurhaliza_Putri.pdf',
         ] as $nama) {
             $this->assertFileExists($this->folder.'/'.$nama);
         }
@@ -60,11 +61,10 @@ final class MakeSampleCertificatesCommandTest extends TestCase
 
         $berkas = File::files($this->folder);
 
-        $this->assertCount(1, $berkas);
-        $this->assertSame(
+        $this->assertEqualsCanonicalizing([
             'Sertifikat_Bootcamp_Akrom_Masani_Iksanul_Amri.pdf',
-            $berkas[0]->getFilename(),
-        );
+            'Sertifikat_Bootcamp_Bernomor_Siti_Nurhaliza_Putri.pdf',
+        ], array_map(fn ($b) => $b->getFilename(), $berkas));
     }
 
     public function test_rejects_unknown_jenis(): void

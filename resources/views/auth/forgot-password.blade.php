@@ -11,6 +11,13 @@
         </div>
     @endif
 
+    @if (in_array(config('mail.default'), ['log', 'array'], true))
+        <div class="alert alert-warning mt-5" role="status">
+            <i class="ph-fill ph-warning"></i>
+            <span>Pengiriman email belum diatur di server ini, jadi tautan tidak akan sampai. Hubungi Admin untuk dibuatkan kata sandi baru.</span>
+        </div>
+    @endif
+
     @if (Route::has('password.email'))
         <form method="POST" action="{{ route('password.email') }}" class="mt-6 grid gap-4">
             @csrf

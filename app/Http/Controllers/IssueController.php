@@ -6,6 +6,7 @@ use App\Exceptions\TextOverflowException;
 use App\Http\Requests\IssueRequest;
 use App\Models\Certificate;
 use App\Models\Event;
+use App\Pdf\CertificateRenderer;
 use App\Services\IssueService;
 use App\Services\NumberAllocator;
 use Illuminate\Contracts\View\View;
@@ -139,7 +140,7 @@ class IssueController extends Controller
      *
      * Rute: POST /api/cek-teks (Nama: api.text-check)
      */
-    public function checkText(IssueRequest $request, IssueService $issueService): JsonResponse
+    public function checkText(IssueRequest $request, IssueService $issueService, CertificateRenderer $renderer): JsonResponse
     {
         try {
             $issueService->preview($request->validated());
@@ -149,7 +150,13 @@ class IssueController extends Controller
             return response()->json(['muat' => null]); // Data belum lengkap/valid; pesan lain sudah menangani.
         }
 
-        return response()->json(['muat' => true]);
+        $data = $request->validated();
+        // Panel ringkasan menampilkan judul seminar per baris seperti yang tercetak.
+        $judul = $data['jenis'] === 'seminar'
+            ? $renderer->barisJudulSeminar(($data['judul_cetak'] ?? '') ?: Event::query()->findOrFail($data['event_id'])->judul)
+            : null;
+
+        return response()->json(['muat' => true, 'judul' => $judul]);
     }
 
     /**

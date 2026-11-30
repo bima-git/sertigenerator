@@ -20,6 +20,7 @@ final class SampleCertificateDataTest extends TestCase
             '23/001/003/SiberExpert/X/2026',
             '23/001/009/SiberExpert/X/2026',
             '23/001/015/SiberExpert/X/2026',
+            '15/001/004/Bootcamp/X/2026', // contoh bootcamp bernomor (Bootcamp #15)
         ], array_column(array_column($samples, 'data'), 'nomor_lengkap'));
 
         $this->assertSame('Webinar Siber Expert Asia', $samples[0]['data']['judul_cetak']);

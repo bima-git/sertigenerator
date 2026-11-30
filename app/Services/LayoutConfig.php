@@ -44,6 +44,15 @@ final class LayoutConfig
         }
     }
 
+    /**
+     * Kunci layout untuk satu sertifikat. Bootcamp bernomor memakai format "SERTIFIKAT
+     * BOOTCAMP" (nomor dan QR), bootcamp tanpa nomor "SERTIFIKAT PENCAPAIAN".
+     */
+    public static function kunci(string $jenis, bool $bernomor): string
+    {
+        return $jenis === 'bootcamp' && $bernomor ? 'bootcamp_bernomor' : $jenis;
+    }
+
     public static function fromConfig(): self
     {
         $layouts = (array) config('layout', []);

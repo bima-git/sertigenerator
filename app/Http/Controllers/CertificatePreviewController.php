@@ -84,7 +84,11 @@ final class CertificatePreviewController extends Controller
         CertificateRenderer $renderer,
         SampleCertificateData $samples,
     ): Response {
-        $sampel = collect($samples->samples($this->tanggalTerbit()))->firstWhere('jenis', $jenis);
+        // Bootcamp punya dua format; ?bernomor=0 memilih yang tanpa nomor.
+        $sampel = collect($samples->samples($this->tanggalTerbit()))->first(
+            fn (array $item): bool => $item['jenis'] === $jenis
+                && ($jenis !== 'bootcamp' || isset($item['data']['nomor_lengkap']) === $request->boolean('bernomor', true)),
+        );
         abort_unless($sampel, 404);
 
         $isi = $renderer->render($jenis, $sampel['data'], CertificateMode::Pratinjau, $this->denganLatar($request, $jenis));

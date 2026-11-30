@@ -31,7 +31,7 @@
             <select id="pv-sampel" name="sampel" class="input" onchange="this.form.submit()">
                 @foreach ($semuaSampel as $item)
                     <option value="{{ $item['berkas'] }}" @selected($item['berkas'] === $sampel['berkas'])>
-                        {{ $item['data']['nama_peserta'] }}
+                        {{ $item['data']['nama_peserta'] }}{{ $jenis === 'bootcamp' ? (isset($item['data']['nomor_lengkap']) ? ' (bernomor)' : ' (tanpa nomor)') : '' }}
                     </option>
                 @endforeach
             </select>
@@ -101,7 +101,7 @@
     @endif
 
     <iframe
-        src="{{ $pdfUrl }}#view=Fit&navpanes=0"
+        src="{{ $pdfUrl }}#view=Fit&toolbar=0&navpanes=0"
         title="Pratinjau {{ $sampel['berkas'] }}"
         class="block w-full bg-white"
         style="aspect-ratio: 842 / 595; max-height: 78vh; height: auto"

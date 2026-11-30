@@ -88,7 +88,7 @@ class IssueService
             $dataCetak = $this->buildDataCetak($event, $data);
 
             // 4. Simpan baris sertifikat
-            $versiLayout = (string) config("layout.{$data['jenis']}.versi", '1.0');
+            $versiLayout = $this->versiLayout($event);
             $certificate = Certificate::create([
                 'event_id' => $event->id,
                 'jenis' => $data['jenis'],
@@ -175,7 +175,7 @@ class IssueService
         $dataCetak = $this->buildDataCetak($event, $data);
 
         // Instance Certificate sementara in-memory
-        $versiLayout = (string) config("layout.{$data['jenis']}.versi", '1.0');
+        $versiLayout = $this->versiLayout($event);
         $certificate = new Certificate([
             'event_id' => $event->id,
             'jenis' => $data['jenis'],
@@ -235,7 +235,7 @@ class IssueService
         $program = $data['program'] ?? $event->program_default ?? '';
 
         return [
-            'judul_besar' => 'SERTIFIKAT MAGANG',
+            'judul_besar' => config('layout.'.LayoutConfig::kunci('bootcamp', (bool) $event->bernomor).'.elements.judul_besar.text'),
             'bootcamp' => $event->judul,
             'program' => $program,
             'ujian' => $program,
@@ -248,6 +248,11 @@ class IssueService
             'tanggal_kota' => $tanggalKota,
             'pakai_qr' => $pakaiQr,
         ];
+    }
+
+    private function versiLayout(Event $event): string
+    {
+        return (string) config('layout.'.LayoutConfig::kunci($event->jenis, (bool) $event->bernomor).'.versi', '1.0');
     }
 
     /**
