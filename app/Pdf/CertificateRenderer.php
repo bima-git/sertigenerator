@@ -331,7 +331,32 @@ final class CertificateRenderer
             throw new RenderException("Gambar '{$element['path']}' tidak ditemukan.");
         }
 
-        $pdf->Image(
+        $transparan = PngAlphaCache::split($path);
+
+        if ($transparan === null) {
+            $this->tempelGambar($pdf, $element, $path);
+
+            return;
+        }
+
+        // Sama seperti yang dilakukan TCPDF sendiri: tanam mask dulu, lalu gambar yang memakai mask itu.
+        [$polos, $mask] = $transparan;
+        $idMask = $this->tempelGambar($pdf, $element, $mask, true);
+        $this->tempelGambar($pdf, $element, $polos, false, $idMask);
+    }
+
+    /**
+     * @param  array<string, mixed>  $element
+     * @return mixed Nomor gambar di dokumen bila $sebagaiMask.
+     */
+    private function tempelGambar(
+        TCPDF $pdf,
+        array $element,
+        string $path,
+        bool $sebagaiMask = false,
+        mixed $mask = false,
+    ): mixed {
+        return $pdf->Image(
             $path,
             (float) $element['x'],
             (float) $element['y'],
@@ -343,8 +368,8 @@ final class CertificateRenderer
             false,
             300,
             '',
-            false,
-            false,
+            $sebagaiMask,
+            $mask,
             0,
             false,
             false,
@@ -465,17 +490,25 @@ final class CertificateRenderer
             return;
         }
 
-        $pdf->write2DBarcode(
-            $this->qrContent(),
-            'QRCODE,M',
-            (float) $element['x'],
-            (float) $element['y'],
-            (float) $element['size'],
-            (float) $element['size'],
-            ['border' => 0, 'padding' => 0],
-            'N',
-            false,
-        );
+        // TCPDF memilih pola (mask) QR secara acak, sehingga unduh ulang tampak berbeda dari
+        // unduhan pertama (PRD RW-03). Benih tetap membuat QR selalu sama untuk alamat yang sama.
+        mt_srand(crc32($this->qrContent()));
+
+        try {
+            $pdf->write2DBarcode(
+                $this->qrContent(),
+                'QRCODE,M',
+                (float) $element['x'],
+                (float) $element['y'],
+                (float) $element['size'],
+                (float) $element['size'],
+                ['border' => 0, 'padding' => 0],
+                'N',
+                false,
+            );
+        } finally {
+            mt_srand();
+        }
     }
 
     private function qrContent(): string

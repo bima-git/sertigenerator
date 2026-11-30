@@ -80,7 +80,7 @@
             <span>Kegiatan seminar lama ini belum bernomor. Penomoran akan diaktifkan saat kegiatan disimpan.</span>
         </div>
     @endif
-    <div class="md:col-span-2 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end pt-2">
+    <div class="form-actions md:col-span-2 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end pt-2">
         <a href="{{ route('admin.events.index') }}" class="btn btn-ghost">Kembali</a>
         <button class="btn btn-primary" data-loading-text="Menyimpan"><i class="ph ph-floppy-disk"></i><span data-label>Simpan Kegiatan</span></button>
     </div>
@@ -125,6 +125,11 @@
 
     [jenisSeminar, jenisBootcamp].forEach((radio) => radio.addEventListener('change', sync));
     sync();
+
+    // Bawaan saat Admin mengganti jenis: bootcamp tanpa nomor dan QR, seminar ber-QR (Design System 7.3).
+    const qr = form.querySelector('input[type="checkbox"][name="pakai_qr"]');
+    jenisBootcamp.addEventListener('change', () => { checkbox.checked = false; if (qr) qr.checked = false; });
+    jenisSeminar.addEventListener('change', () => { if (qr) qr.checked = true; });
 })();
 
 /* PRD KG-04: kode yang sama boleh dipakai, tetapi setelah konfirmasi yang menyebut kegiatan pemakainya.

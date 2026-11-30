@@ -8,6 +8,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Validation\Rules\Password as PasswordRule;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 /**
  * Lupa dan reset kata sandi lewat email (rencana login email 2026-11-27).
@@ -29,15 +30,17 @@ class PasswordResetController extends Controller
             ['email.required' => 'Email wajib diisi.', 'email.email' => 'Format email tidak valid.'],
         );
 
-        try {
-            Password::sendResetLink([
-                'email' => mb_strtolower(trim($request->input('email'))),
-                'aktif' => true,
-            ]);
-        } catch (\Symfony\Component\Mailer\Exception\TransportExceptionInterface $e) {
-            // SMTP gagal hanya terjadi untuk email terdaftar; galat 500 akan membocorkannya. Cukup dicatat di log.
-            report($e);
-        }
+        $email = mb_strtolower(trim($request->input('email')));
+
+        // Dikirim setelah respons selesai, supaya lama menunggu tidak membocorkan email mana yang terdaftar.
+        dispatch(function () use ($email) {
+            try {
+                Password::sendResetLink(['email' => $email, 'aktif' => true]);
+            } catch (TransportExceptionInterface $e) {
+                // SMTP gagal hanya terjadi untuk email terdaftar; cukup dicatat di log.
+                report($e);
+            }
+        })->afterResponse();
 
         return back()->with('status', 'terkirim');
     }

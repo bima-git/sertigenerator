@@ -148,6 +148,7 @@
                     <dd><ul id="sum-warnings" class="grid gap-2"></ul></dd>
                 </div>
                 <p id="sum-source" class="hint flex gap-1.5" hidden><i class="ph ph-plug"></i>Nomor dihitung di peramban karena layanan nomor belum terhubung. Server tetap memeriksa ulang.</p>
+                <button type="button" class="btn btn-ghost btn-sm justify-self-start -ml-3" data-open="layout-modal"><i class="ph ph-image"></i>Lihat Layout Contoh</button>
             </dl>
         </div>
     </aside>
@@ -165,4 +166,18 @@
         <p id="submit-reason" class="hint mt-1.5 sm:text-right max-sm:text-xs empty:hidden" aria-live="polite"></p>
     </div>
 </form>
+
+<dialog id="layout-modal" class="modal !w-[min(960px,calc(100vw-32px))]" aria-labelledby="layout-title" data-url="{{ route('layout.sample', '__jenis__') }}">
+    <div class="p-5 grid gap-4">
+        <div class="flex items-start justify-between gap-3">
+            <div>
+                <h2 id="layout-title" class="text-lg font-semibold">Layout contoh <span data-layout-jenis></span></h2>
+                <p class="text-sm">Data contoh bertanda air, bukan sertifikat resmi.</p>
+            </div>
+            <button type="button" class="btn btn-icon flex-none" data-close aria-label="Tutup"><i class="ph ph-x"></i></button>
+        </div>
+        <iframe title="Contoh tata letak sertifikat" class="block w-full rounded-xl border border-line bg-white" style="aspect-ratio: 842 / 595; height: auto; max-height: 60vh"></iframe>
+        <a href="#" target="_blank" rel="noopener" class="btn btn-secondary justify-self-end"><i class="ph ph-arrow-square-out"></i>Buka di tab baru</a>
+    </div>
+</dialog>
 @endsection

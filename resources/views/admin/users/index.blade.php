@@ -37,6 +37,12 @@
                                 @csrf
                                 <button class="btn btn-secondary btn-sm">Reset Sandi</button>
                             </form>
+                            @if ($u['id'] !== $me->id)
+                                <form method="POST" action="{{ route('admin.users.toggle', $u['id']) }}" @if ($u['aktif']) data-confirm-title="Nonaktifkan akun {{ $u['nama'] }}?" data-confirm="Pengguna tidak bisa masuk lagi dan sesinya langsung diakhiri. Riwayat sertifikatnya tetap ada." @endif>
+                                    @csrf
+                                    <button class="btn btn-sm {{ $u['aktif'] ? 'btn-danger' : 'btn-secondary' }}">{{ $u['aktif'] ? 'Nonaktifkan' : 'Aktifkan' }}</button>
+                                </form>
+                            @endif
                         </div>
                     </td>
                 </tr>

@@ -190,6 +190,7 @@ URI berbahasa Indonesia. Setelah masuk, `/` mengarahkan ke `/terbitkan`. Rute di
 | GET | /terbitkan | issue.form | IssueController@create |
 | GET | /api/kegiatan | api.events | IssueController@events (JSON, parameter `jenis`, `q`) |
 | GET | /api/nomor | api.number | IssueController@suggest (JSON: saran urut dan pratinjau nomor) |
+| GET | /layout-contoh/{jenis} | layout.sample | CertificatePreviewController@contoh (PDF contoh bertanda air untuk tombol Lihat Layout Contoh) |
 | POST | /pratinjau | issue.preview | IssueController@preview (PDF inline, throttle) |
 | POST | /terbitkan | issue.store | IssueController@store (PDF unduhan, throttle) |
 | GET | /riwayat | history.index | HistoryController@index |
@@ -210,7 +211,8 @@ URI berbahasa Indonesia. Setelah masuk, `/` mengarahkan ke `/terbitkan`. Rute di
 | GET, POST | /admin/pengguna/{id}/ubah | admin.users.edit, update | Admin\UserController@edit, @update |
 | POST | /admin/pengguna/{id}/reset-sandi | admin.users.reset | Admin\UserController@reset |
 | GET | /admin/audit | admin.audit | Admin\AuditController@index |
-| GET | /admin/uji-layout | admin.layout.test | Admin\LayoutTestController@show (PDF contoh, parameter `jenis`, `grid`, `nama`) |
+| GET | /admin/uji-layout | admin.layout.test | Dialihkan ke /pratinjau (khusus Admin; parameter `jenis`, `sampel`, `mode`, `guides`, `nama`) |
+| POST | /admin/pengguna/{id}/aktif | admin.users.toggle | Admin\UserController@toggle |
 
 ### 3.5 Peta pengalihan
 

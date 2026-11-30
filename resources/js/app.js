@@ -49,7 +49,7 @@ export function toast(message, variant = 'success') {
     el.style.setProperty('--dur', `${dur}ms`);
     el.innerHTML = `<span class="modal-icon"><i class="ph-fill ${icon}"></i></span>
         <div class="min-w-0 flex-1"><p class="toast-title"></p><p class="toast-msg"></p></div>
-        <button type="button" class="btn btn-icon !size-8 -mr-1 -mt-1 flex-none" aria-label="Tutup pesan"><i class="ph ph-x"></i></button>
+        <button type="button" class="btn btn-icon -mr-1 -mt-1 flex-none" aria-label="Tutup pesan"><i class="ph ph-x"></i></button>
         <span class="toast-bar" aria-hidden="true"></span>`;
     el.querySelector('.toast-title').textContent = title;
     el.querySelector('.toast-msg').textContent = message;
@@ -170,6 +170,11 @@ function initCopy() {
     });
 }
 
+/* Akun terkunci: tombol Masuk aktif lagi setelah masa kunci habis. */
+function initUnlock() {
+    $$('[data-unlock-after]').forEach((b) => setTimeout(() => { b.disabled = false; }, Number(b.dataset.unlockAfter) * 1000));
+}
+
 /* Tampilkan kata sandi. */
 function initPasswordToggle() {
     document.addEventListener('click', (e) => {
@@ -276,6 +281,8 @@ function initLiveFilter() {
         regions.forEach((r) => r.setAttribute('aria-busy', 'true'));
         try {
             const res = await fetch(url, { signal: ctrl.signal, headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+            // Sesi habis: server mengalihkan ke halaman Masuk, ikuti ke sana.
+            if (res.redirected && new URL(res.url).pathname === '/masuk') return location.assign(url);
             if (!res.ok) throw new Error(res.status);
             const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
             regions.forEach((r) => {
@@ -341,6 +348,7 @@ initLoadingForms();
 initModals();
 initCopy();
 initPasswordToggle();
+initUnlock();
 initCancel();
 initMobileMenu();
 initIssueForm();

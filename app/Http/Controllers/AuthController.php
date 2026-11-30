@@ -60,7 +60,7 @@ class AuthController extends Controller
                 $sisaMenit = max(1, (int) ceil(now()->diffInSeconds($lockExpiry) / 60));
 
                 $this->auditLogger->log($user->id, 'gagal_masuk', null, [
-                    'alasan'     => 'Akun sedang terkunci',
+                    'alasan' => 'Akun sedang terkunci',
                     'sisa_menit' => $sisaMenit,
                 ]);
 
@@ -69,16 +69,17 @@ class AuthController extends Controller
                 if ($request->expectsJson() || $request->is('api/*')) {
                     return response()->json([
                         'message' => $errorMessage,
-                        'errors'  => ['username' => [$errorMessage]],
+                        'errors' => ['username' => [$errorMessage]],
                     ], 429);
                 }
 
-                return back()->withErrors(['username' => $errorMessage])->withInput($request->only('username'));
+                return back()->withErrors(['username' => $errorMessage])->withInput($request->only('username'))
+                    ->with('locked_seconds', max(1, (int) ceil(now()->diffInSeconds($lockExpiry))));
             }
 
             // Masa kunci telah habis, reset counter
             $user->update([
-                'gagal_login'     => 0,
+                'gagal_login' => 0,
                 'terkunci_sampai' => null,
             ]);
         }
@@ -104,21 +105,22 @@ class AuthController extends Controller
                     if ($request->expectsJson() || $request->is('api/*')) {
                         return response()->json([
                             'message' => $lockMessage,
-                            'errors'  => ['username' => [$lockMessage]],
+                            'errors' => ['username' => [$lockMessage]],
                         ], 429);
                     }
 
-                    return back()->withErrors(['username' => $lockMessage])->withInput($request->only('username'));
+                    return back()->withErrors(['username' => $lockMessage])->withInput($request->only('username'))
+                        ->with('locked_seconds', 600);
                 }
 
                 $this->auditLogger->log($user->id, 'gagal_masuk', null, [
-                    'alasan'      => 'Kata sandi salah',
+                    'alasan' => 'Kata sandi salah',
                     'percobaan_ke' => $user->gagal_login,
                 ]);
             } else {
                 $this->auditLogger->log(null, 'gagal_masuk', null, [
                     'username' => $username,
-                    'alasan'   => 'Username tidak terdaftar',
+                    'alasan' => 'Username tidak terdaftar',
                 ]);
             }
 
@@ -127,7 +129,7 @@ class AuthController extends Controller
             if ($request->expectsJson() || $request->is('api/*')) {
                 return response()->json([
                     'message' => $errorMessage,
-                    'errors'  => ['username' => [$errorMessage]],
+                    'errors' => ['username' => [$errorMessage]],
                 ], 422);
             }
 
@@ -145,7 +147,7 @@ class AuthController extends Controller
             if ($request->expectsJson() || $request->is('api/*')) {
                 return response()->json([
                     'message' => $inactiveMessage,
-                    'errors'  => ['username' => [$inactiveMessage]],
+                    'errors' => ['username' => [$inactiveMessage]],
                 ], 403);
             }
 
@@ -154,7 +156,7 @@ class AuthController extends Controller
 
         // 4. Kredensial valid & akun aktif: Sukses login
         $user->update([
-            'gagal_login'     => 0,
+            'gagal_login' => 0,
             'terkunci_sampai' => null,
         ]);
 
@@ -166,13 +168,13 @@ class AuthController extends Controller
 
         if ($request->expectsJson() || $request->is('api/*')) {
             return response()->json([
-                'success'  => true,
-                'message'  => 'Berhasil masuk.',
-                'user'     => [
-                    'id'       => $user->id,
+                'success' => true,
+                'message' => 'Berhasil masuk.',
+                'user' => [
+                    'id' => $user->id,
                     'username' => $user->username,
-                    'nama'     => $user->nama,
-                    'peran'    => $user->peran,
+                    'nama' => $user->nama,
+                    'peran' => $user->peran,
                 ],
                 'redirect' => '/terbitkan',
             ]);
@@ -224,11 +226,11 @@ class AuthController extends Controller
         }
 
         return response()->json([
-            'id'       => $user->id,
+            'id' => $user->id,
             'username' => $user->username,
-            'nama'     => $user->nama,
-            'peran'    => $user->peran,
-            'aktif'    => (bool) $user->aktif,
+            'nama' => $user->nama,
+            'peran' => $user->peran,
+            'aktif' => (bool) $user->aktif,
         ]);
     }
 }

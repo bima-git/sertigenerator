@@ -23,7 +23,7 @@ return [
     'qr' => [
         // Satu alamat untuk semua sertifikat. Tampil atau tidaknya QR diatur lewat
         // data event (pakai_qr), bukan dengan mengubah alamat ini.
-        'url' => 'https://xcode.co.id/cekkodesertifikat',
+        'url' => env('QR_URL', 'https://xcode.co.id/cekkodesertifikat'),
     ],
 
     // 'text' adalah teks bawaan per mode dan boleh diganti kalimat apa pun. Teks dari

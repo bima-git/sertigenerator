@@ -141,6 +141,36 @@ class UserController extends Controller
     }
 
     /**
+     * Nonaktifkan atau aktifkan akun dari daftar pengguna (Design System 7.3).
+     * Akun sendiri dan admin aktif terakhir tidak bisa dinonaktifkan (PRD PG-02, PG-03).
+     */
+    public function toggle(Request $request, int $id): RedirectResponse
+    {
+        $user = User::findOrFail($id);
+
+        if ($user->aktif && $user->id === $request->user()->id) {
+            return back()->with('error', 'Anda tidak dapat menonaktifkan akun sendiri.');
+        }
+
+        if ($user->aktif && $user->isAdmin()
+            && User::query()->where('peran', 'admin')->where('aktif', true)->count() <= 1) {
+            return back()->with('error', 'Admin aktif terakhir tidak dapat dinonaktifkan.');
+        }
+
+        $user->update(['aktif' => ! $user->aktif]);
+
+        $this->auditLogger->log($request->user(), 'ubah_user', $user->id, [
+            'tindakan' => $user->aktif ? 'aktifkan' : 'nonaktifkan',
+            'username' => $user->username,
+            'nama' => $user->nama,
+        ]);
+
+        return redirect()
+            ->route('admin.users.index')
+            ->with('success', "Akun \"{$user->nama}\" berhasil ".($user->aktif ? 'diaktifkan.' : 'dinonaktifkan.'));
+    }
+
+    /**
      * Reset kata sandi pengguna dengan kata sandi sementara baru.
      * Mereset kegagalan login dan membuka kunci akun.
      * PRD PG-02, AU-04, AD-01.
