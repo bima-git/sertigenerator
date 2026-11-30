@@ -5,8 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\AuditLog;
 use App\Models\Certificate;
 use App\Models\User;
-use Illuminate\Contracts\View\View;
 use App\Services\HistoryService;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -96,8 +96,8 @@ class HistoryController extends Controller
         $result = $historyService->download($certificate, $user);
 
         return response($result['pdf'], 200, [
-            'Content-Type'         => 'application/pdf',
-            'Content-Disposition'  => "attachment; filename=\"{$result['filename']}\"",
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => "attachment; filename=\"{$result['filename']}\"",
             'X-Certificate-Number' => $result['certificate']->nomor_lengkap ?? '',
             'X-Certificate-Status' => $result['certificate']->status,
         ]);
@@ -115,8 +115,8 @@ class HistoryController extends Controller
             'alasan' => ['required', 'string', 'min:3', 'max:255'],
         ], [
             'alasan.required' => 'Alasan pembatalan wajib diisi.',
-            'alasan.min'      => 'Alasan pembatalan minimal 3 karakter.',
-            'alasan.max'      => 'Alasan pembatalan maksimal 255 karakter.',
+            'alasan.min' => 'Alasan pembatalan minimal 3 karakter.',
+            'alasan.max' => 'Alasan pembatalan maksimal 255 karakter.',
         ]);
 
         /** @var User|null $admin */
@@ -135,12 +135,12 @@ class HistoryController extends Controller
         }
 
         return response()->json([
-            'message'        => "Sertifikat {$certificate->nomor_lengkap} berhasil dibatalkan.",
-            'id'             => $certificate->id,
-            'status'         => 'dibatalkan',
-            'alasan_batal'   => $certificate->alasan_batal,
-            'dibatalkan_oleh'=> $admin->nama ?? $admin->username,
-            'dibatalkan_pada'=> $certificate->dibatalkan_pada?->toIso8601String(),
+            'message' => "Sertifikat {$certificate->nomor_lengkap} berhasil dibatalkan.",
+            'id' => $certificate->id,
+            'status' => 'dibatalkan',
+            'alasan_batal' => $certificate->alasan_batal,
+            'dibatalkan_oleh' => $admin->nama ?? $admin->username,
+            'dibatalkan_pada' => $certificate->dibatalkan_pada?->toIso8601String(),
         ]);
     }
 }

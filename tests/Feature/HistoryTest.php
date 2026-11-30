@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\AuditLog;
 use App\Models\Certificate;
 use App\Models\Event;
 use App\Models\User;
@@ -15,8 +14,11 @@ class HistoryTest extends TestCase
     use RefreshDatabase;
 
     private User $admin;
+
     private User $operator;
+
     private Event $seminarEvent;
+
     private Certificate $certificate;
 
     protected function setUp(): void
@@ -25,43 +27,43 @@ class HistoryTest extends TestCase
 
         $this->admin = User::factory()->admin()->create([
             'username' => 'admin_uji',
-            'nama'     => 'Admin Penguji',
+            'nama' => 'Admin Penguji',
         ]);
 
         $this->operator = User::factory()->operator()->create([
             'username' => 'operator_uji',
-            'nama'     => 'Operator Penguji',
+            'nama' => 'Operator Penguji',
         ]);
 
         $this->seminarEvent = Event::create([
-            'kode'     => '35',
-            'judul'    => 'Koding Laravel: 20x Lebih Cepat dengan Hermes AI',
-            'jenis'    => 'seminar',
+            'kode' => '35',
+            'judul' => 'Koding Laravel: 20x Lebih Cepat dengan Hermes AI',
+            'jenis' => 'seminar',
             'penerbit' => 'Xcodetraining',
             'bernomor' => true,
             'pakai_qr' => true,
-            'aktif'    => true,
+            'aktif' => true,
         ]);
 
         $this->certificate = Certificate::create([
-            'event_id'       => $this->seminarEvent->id,
-            'jenis'          => 'seminar',
-            'seri'           => 1,
-            'urut'           => 3,
-            'tahun'          => 2026,
-            'nomor_lengkap'  => '35/001/003/Xcodetraining/X/2026',
-            'nama_peserta'   => "Mu'ammal Hamidy",
+            'event_id' => $this->seminarEvent->id,
+            'jenis' => 'seminar',
+            'seri' => 1,
+            'urut' => 3,
+            'tahun' => 2026,
+            'nomor_lengkap' => '35/001/003/Xcodetraining/X/2026',
+            'nama_peserta' => "Mu'ammal Hamidy",
             'tanggal_terbit' => '2026-10-24',
-            'data_cetak'     => [
-                'judul_besar'    => 'SERTIFIKAT SEMINAR',
+            'data_cetak' => [
+                'judul_besar' => 'SERTIFIKAT SEMINAR',
                 'judul_kegiatan' => 'Koding Laravel: 20x Lebih Cepat dengan Hermes AI',
-                'kode'           => '35',
-                'penerbit'       => 'Xcodetraining',
-                'kota'           => 'Yogyakarta',
+                'kode' => '35',
+                'penerbit' => 'Xcodetraining',
+                'kota' => 'Yogyakarta',
             ],
-            'versi_layout'   => '1.0',
-            'status'         => 'terbit',
-            'dibuat_oleh'    => $this->operator->id,
+            'versi_layout' => '1.0',
+            'status' => 'terbit',
+            'dibuat_oleh' => $this->operator->id,
         ]);
     }
 
@@ -74,7 +76,7 @@ class HistoryTest extends TestCase
         $lain = User::factory()->operator()->create();
         $this->actingAs($lain);
 
-        $this->get(route('history.index'))->assertOk()->assertSee("Mu&#039;ammal Hamidy", false);
+        $this->get(route('history.index'))->assertOk()->assertSee('Mu&#039;ammal Hamidy', false);
         $this->get(route('history.show', ['id' => $this->certificate->id]))->assertOk();
         $this->get(route('history.pdf', ['id' => $this->certificate->id]))->assertOk();
         $this->postJson(route('history.cancel', ['id' => $this->certificate->id]), ['alasan' => 'Coba batalkan'])->assertForbidden();
@@ -99,7 +101,7 @@ class HistoryTest extends TestCase
 
         // Pastikan jejak audit unduh_ulang tercatat
         $this->assertDatabaseHas('audit_logs', [
-            'aksi'      => 'unduh_ulang',
+            'aksi' => 'unduh_ulang',
             'target_id' => $this->certificate->id,
         ]);
     }
@@ -116,7 +118,7 @@ class HistoryTest extends TestCase
 
         $response->assertOk()
             ->assertJson([
-                'status'       => 'dibatalkan',
+                'status' => 'dibatalkan',
                 'alasan_batal' => 'Terdapat kesalahan penulisan nama peserta oleh operator',
             ]);
 
@@ -129,8 +131,8 @@ class HistoryTest extends TestCase
 
         // Verifikasi audit log pembatalan
         $this->assertDatabaseHas('audit_logs', [
-            'user_id'   => $this->admin->id,
-            'aksi'      => 'batal',
+            'user_id' => $this->admin->id,
+            'aksi' => 'batal',
             'target_id' => $this->certificate->id,
         ]);
     }
@@ -142,8 +144,8 @@ class HistoryTest extends TestCase
     {
         // Batalkan sertifikat terlebih dahulu
         $this->certificate->update([
-            'status'          => 'dibatalkan',
-            'alasan_batal'    => 'Koreksi sertifikat',
+            'status' => 'dibatalkan',
+            'alasan_batal' => 'Koreksi sertifikat',
             'dibatalkan_oleh' => $this->admin->id,
             'dibatalkan_pada' => now(),
         ]);
@@ -164,6 +166,7 @@ class HistoryTest extends TestCase
     {
         if (str_contains($pdfContent, $needle)) {
             $this->assertTrue(true);
+
             return;
         }
 
@@ -189,13 +192,13 @@ class HistoryTest extends TestCase
     {
         // Sertifikat urut 3 dibatalkan
         $this->certificate->update([
-            'status'          => 'dibatalkan',
-            'alasan_batal'    => 'Koreksi nama',
+            'status' => 'dibatalkan',
+            'alasan_batal' => 'Koreksi nama',
             'dibatalkan_oleh' => $this->admin->id,
             'dibatalkan_pada' => now(),
         ]);
 
-        $allocator = new NumberAllocator();
+        $allocator = new NumberAllocator;
 
         // Alokasi urut berikutnya untuk seri 1 tahun 2026 harus 4 (bukan kembali ke 3!)
         $nextUrut = $allocator->next($this->seminarEvent->id, 1, 2026);

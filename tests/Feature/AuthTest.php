@@ -2,10 +2,8 @@
 
 namespace Tests\Feature;
 
-use App\Models\AuditLog;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
@@ -21,10 +19,10 @@ class AuthTest extends TestCase
 
         $this->user = User::factory()->create([
             'username' => 'operator1',
-            'nama'     => 'Budi Operator',
+            'nama' => 'Budi Operator',
             'password' => Hash::make('rahasia123'),
-            'peran'    => 'operator',
-            'aktif'    => true,
+            'peran' => 'operator',
+            'aktif' => true,
             'gagal_login' => 0,
             'terkunci_sampai' => null,
         ]);
@@ -57,11 +55,11 @@ class AuthTest extends TestCase
             ->assertJson([
                 'success' => true,
                 'message' => 'Berhasil masuk.',
-                'user'    => [
-                    'id'       => $this->user->id,
+                'user' => [
+                    'id' => $this->user->id,
                     'username' => 'operator1',
-                    'nama'     => 'Budi Operator',
-                    'peran'    => 'operator',
+                    'nama' => 'Budi Operator',
+                    'peran' => 'operator',
                 ],
             ]);
 
@@ -70,7 +68,7 @@ class AuthTest extends TestCase
         // Pastikan audit log mencatat aksi masuk
         $this->assertDatabaseHas('audit_logs', [
             'user_id' => $this->user->id,
-            'aksi'    => 'masuk',
+            'aksi' => 'masuk',
         ]);
     }
 
@@ -96,7 +94,7 @@ class AuthTest extends TestCase
         // Pastikan audit log mencatat aksi gagal_masuk
         $this->assertDatabaseHas('audit_logs', [
             'user_id' => $this->user->id,
-            'aksi'    => 'gagal_masuk',
+            'aksi' => 'gagal_masuk',
         ]);
     }
 
@@ -117,7 +115,7 @@ class AuthTest extends TestCase
 
         $this->assertDatabaseHas('audit_logs', [
             'user_id' => null,
-            'aksi'    => 'gagal_masuk',
+            'aksi' => 'gagal_masuk',
         ]);
     }
 
@@ -199,7 +197,7 @@ class AuthTest extends TestCase
 
         $this->assertDatabaseHas('audit_logs', [
             'user_id' => $this->user->id,
-            'aksi'    => 'keluar',
+            'aksi' => 'keluar',
         ]);
     }
 
@@ -214,11 +212,11 @@ class AuthTest extends TestCase
 
         $response->assertOk()
             ->assertJson([
-                'id'       => $this->user->id,
+                'id' => $this->user->id,
                 'username' => 'operator1',
-                'nama'     => 'Budi Operator',
-                'peran'    => 'operator',
-                'aktif'    => true,
+                'nama' => 'Budi Operator',
+                'peran' => 'operator',
+                'aktif' => true,
             ]);
     }
 }

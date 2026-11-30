@@ -6,7 +6,6 @@ use App\Models\Certificate;
 use App\Models\Event;
 use App\Models\User;
 use App\Services\NumberAllocator;
-use Carbon\Carbon;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -16,14 +15,16 @@ class NumberAllocatorTest extends TestCase
     use RefreshDatabase;
 
     private NumberAllocator $allocator;
+
     private User $user;
+
     private Event $seminarEvent;
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->allocator = new NumberAllocator();
+        $this->allocator = new NumberAllocator;
 
         $this->user = User::factory()->create();
 
@@ -223,8 +224,8 @@ class NumberAllocatorTest extends TestCase
             'seri' => $seri,
             'urut' => $urut,
             'tahun' => $tahun,
-            'nomor_lengkap' => "35/" . sprintf('%03d', $seri) . "/" . sprintf('%03d', $urut) . "/Xcodetraining/X/{$tahun}",
-            'nama_peserta' => 'Peserta Uji ' . $urut,
+            'nomor_lengkap' => '35/'.sprintf('%03d', $seri).'/'.sprintf('%03d', $urut)."/Xcodetraining/X/{$tahun}",
+            'nama_peserta' => 'Peserta Uji '.$urut,
             'tanggal_terbit' => "{$tahun}-10-24",
             'data_cetak' => [
                 'judul_besar' => 'SERTIFIKAT SEMINAR',

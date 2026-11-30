@@ -2,6 +2,8 @@
 
 namespace App\Exceptions;
 
+use Illuminate\Http\Request;
+
 /**
  * Teks (nama atau judul) tidak muat di sertifikat walau ukuran huruf sudah minimum
  * dan sudah dipecah ke jumlah baris maksimum (PRD PD-05, PD-06).
@@ -15,7 +17,7 @@ class TextOverflowException extends RenderException
     }
 
     /** Field form asal teks yang tidak muat. Judul bisa berasal dari judul kegiatan bila judul_cetak kosong. */
-    public function fieldIn(\Illuminate\Http\Request $request): string
+    public function fieldIn(Request $request): string
     {
         foreach (['nama_peserta', 'program', 'perusahaan'] as $field) {
             if (trim((string) $request->input($field)) === $this->text) {

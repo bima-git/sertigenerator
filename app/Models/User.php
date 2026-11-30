@@ -3,7 +3,9 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Notifications\ResetKataSandi;
 use Database\Factories\UserFactory;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -59,9 +61,9 @@ class User extends Authenticatable
     }
 
     /** Email disimpan huruf kecil tanpa spasi supaya login dan reset tidak peka huruf besar. */
-    protected function email(): \Illuminate\Database\Eloquent\Casts\Attribute
+    protected function email(): Attribute
     {
-        return \Illuminate\Database\Eloquent\Casts\Attribute::make(
+        return Attribute::make(
             set: fn (?string $value) => $value === null || trim($value) === '' ? null : mb_strtolower(trim($value)),
         );
     }
@@ -69,6 +71,6 @@ class User extends Authenticatable
     /** Email reset kata sandi berbahasa Indonesia, tautannya ke halaman /reset-sandi. */
     public function sendPasswordResetNotification(#[\SensitiveParameter] $token): void
     {
-        $this->notify(new \App\Notifications\ResetKataSandi($token));
+        $this->notify(new ResetKataSandi($token));
     }
 }

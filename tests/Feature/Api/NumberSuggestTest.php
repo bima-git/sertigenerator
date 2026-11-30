@@ -13,7 +13,9 @@ class NumberSuggestTest extends TestCase
     use RefreshDatabase;
 
     private Event $seminarEvent;
+
     private Event $bootcampEvent;
+
     private User $user;
 
     protected function setUp(): void

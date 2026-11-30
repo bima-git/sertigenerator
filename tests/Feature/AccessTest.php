@@ -3,7 +3,10 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Request;
+use Illuminate\Session\TokenMismatchException;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
@@ -44,10 +47,10 @@ class AccessTest extends TestCase
         $this->actingAs($this->user());
 
         // Laravel mematikan cek CSRF saat test, jadi uji penangan exception-nya langsung.
-        $request = \Illuminate\Http\Request::create('/keluar', 'POST');
+        $request = Request::create('/keluar', 'POST');
         $request->setLaravelSession($this->app['session.store']);
-        $response = $this->app->make(\Illuminate\Contracts\Debug\ExceptionHandler::class)
-            ->render($request, new \Illuminate\Session\TokenMismatchException);
+        $response = $this->app->make(ExceptionHandler::class)
+            ->render($request, new TokenMismatchException);
 
         $this->assertSame(302, $response->getStatusCode());
         $this->assertStringEndsWith('/masuk', $response->headers->get('Location'));
