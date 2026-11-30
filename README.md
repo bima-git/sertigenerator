@@ -108,17 +108,27 @@ php artisan migrate
 ```
 
 ### Langkah 6: Konfigurasi Akun Administrator Awal & Data Seeder
-Pada file `.env`, tentukan kredensial akun administrator awal yang akan dibuat oleh seeder.
+Pada file `.env`, tentukan kredensial akun administrator awal yang akan dibuat oleh seeder. Pastikan **Langkah 5 (migrasi) sudah selesai** sebelum menjalankan seeder, karena seeder membutuhkan kolom `users.email` dari migrasi tersebut.
 
 > [!WARNING]
-> **Keamanan Kredensial:** Pengembang **wajib** mengganti nilai `ADMIN_PASSWORD` pada file `.env` lokal dengan kata sandi yang unik dan kuat (minimal 12 karakter kombinasi huruf, angka, dan simbol) sebelum menjalankan perintah seeder. Jangan pernah membiarkan nilai placeholder default digunakan pada lingkungan staging atau produksi!
+> **Keamanan Kredensial:** Pengembang **wajib** mengganti nilai `ADMIN_EMAIL` dan `ADMIN_PASSWORD` pada file `.env` lokal dengan email yang sesuai serta kata sandi yang unik dan kuat (minimal 12 karakter kombinasi huruf, angka, dan simbol) sebelum menjalankan perintah seeder. Jangan pernah membiarkan nilai placeholder default digunakan pada lingkungan staging atau produksi!
 
 Contoh konfigurasi pada `.env`:
 ```dotenv
 ADMIN_USERNAME=admin
 ADMIN_NAMA="Administrator XCODE"
+ADMIN_EMAIL=admin@example.test
 ADMIN_PASSWORD="GantiDenganPasswordKuatDanUnikMinimal12Karakter!"
 ```
+
+`ADMIN_EMAIL` wajib diisi saat seeder perlu membuat akun admin baru (belum ada akun dengan `ADMIN_USERNAME` tersebut) dan harus berupa alamat email yang valid. Ganti `admin@example.test` dengan alamat email yang benar-benar dipakai admin. Seeder berhenti dengan pesan error bila `ADMIN_EMAIL` tidak valid, melebihi 255 karakter, atau sudah dipakai akun lain.
+
+Perilaku `AdminUserSeeder` untuk akun admin yang sudah ada:
+- Email yang masih kosong (`NULL`) akan diisi dari `ADMIN_EMAIL` bila variabel tersebut tersedia.
+- Email yang sudah terisi **tidak pernah ditimpa**.
+- Bila email admin yang sudah ada berbeda dengan `ADMIN_EMAIL`, seeder hanya memberi peringatan dan tidak mengubahnya. Email akun lama yang masih kosong dapat diisi lewat formulir Ubah pengguna di menu Pengguna.
+- Bila pengisian email gagal karena email tersebut sudah dipakai akun lain, seeder berhenti dengan error dan email admin tidak berubah.
+- Username, nama, kata sandi, peran, dan status akun yang sudah ada tidak diubah oleh seeder.
 
 Jalankan perintah seeder untuk membuat akun Admin dan data master kegiatan XCODE:
 ```bash
@@ -137,7 +147,8 @@ php artisan db:seed
 
 Catatan data contoh (`DemoDataSeeder`):
 - Tidak berjalan bila `APP_ENV=production`, dan dilewati bila sudah ada sertifikat (tidak dobel).
-- Akun contoh: `operator1` (Rina Wulandari) dan `operator2` (Dimas Prasetyo). Kata sandinya dari `DEMO_PASSWORD` di `.env`; bila kosong, dibuat acak dan dicetak sekali di terminal saat seeder berjalan.
+- Akun contoh: `operator1` (Rina Wulandari) dan `operator2` (Dimas Prasetyo), dengan email `operator1@example.test` dan `operator2@example.test`. Kata sandinya dari `DEMO_PASSWORD` di `.env`; bila kosong, dibuat acak dan dicetak sekali di terminal saat seeder berjalan.
+- Email operator contoh yang masih kosong diisi seeder meski sertifikat sudah ada; email yang sudah terisi tidak ditimpa.
 - Ingin mengulang dari nol: `php artisan migrate:fresh --seed` (menghapus **semua** data lokal).
 
 > **Kenapa data tiap anggota tim berbeda?** Isi database tidak ikut di git. Setiap laptop punya database sendiri (SQLite atau MySQL sesuai `DB_CONNECTION` di `.env` masing-masing), jadi sertifikat yang diterbitkan di satu laptop tidak muncul di laptop lain. Jalankan seeder di atas supaya semua orang punya data contoh yang sama.
@@ -182,7 +193,7 @@ npm run build
 ## 6. Fitur yang Tersedia (Kondisi Aktual Repository)
 
 ### A. Autentikasi & Keamanan Akun
-* **Masuk & Keluar:** Login menggunakan username dan password ter-hash (`/masuk`), logout dengan pembersihan sesi aman (`/keluar`).
+* **Masuk & Keluar:** Login menggunakan email atau username dan password ter-hash (`/masuk`), logout dengan pembersihan sesi aman (`/keluar`).
 * **Proteksi Percobaan Masuk:** Penguncian akun otomatis selama 10 menit setelah 5 kali gagal login berturut-turut.
 * **Manajemen Sesi:** Sesi kedaluwarsa otomatis setelah 8 jam (480 menit) tanpa aktivitas, regenerasi token sesi saat login untuk mencegah session fixation.
 * **Pengaturan Akun Pengguna:** Pengguna dapat memperbarui nama dan mengganti kata sandi mandiri (`/akun`).
