@@ -461,7 +461,7 @@ Komponen antarmuka dibuat sebagai Blade components di `resources/views/component
 | Bootcamp | searchable-select | Wajib, hanya kegiatan bootcamp aktif | Contoh: X-Code Bootcamp #14 |
 | Program | text-input | Wajib, maksimum 150 karakter, terisi dari program bawaan | Contoh: Penetration Testing & Cyber Security Engineer |
 | Nama lengkap peserta | text-input | Seperti seminar | |
-| Perusahaan penempatan | text-input | Wajib, maksimum 150 karakter | Contoh: PT Teknologi Keamanan Digital |
+| Perusahaan penempatan | text-input | Opsional, maksimum 150 karakter, tidak tercetak | Contoh: PT Teknologi Keamanan Digital |
 | Tanggal mulai | date-input | Wajib | |
 | Tanggal selesai | date-input | Wajib, tidak sebelum tanggal mulai | |
 | Tanggal terbit | date-input | Wajib, bawaan hari ini | |
@@ -515,6 +515,8 @@ Komponen antarmuka dibuat sebagai Blade components di `resources/views/component
 | Tanggal `Yogyakarta, {tanggal}` | C | 259 | 158,5 | ~14 pt | Lebar pada sampel ~62 mm |
 
 ### 9.3 Bootcamp/Magang
+
+> **Berlaku sejak 2026-11-30:** tabel di bawah adalah rancangan awal. Layout yang dipakai ada di `config/layout/bootcamp_bernomor.php` (SERTIFIKAT BOOTCAMP, sesuai contoh asli #15) dan `config/layout/bootcamp.php` (SERTIFIKAT PENCAPAIAN).
 
 | Elemen | Rata | X (mm) | Baseline Y (mm) | Ukuran awal | Catatan |
 |---|---|---|---|---|---|
@@ -653,7 +655,7 @@ Aturan versi: setiap perubahan koordinat menaikkan `versi`, dan berkas versi seb
 - Unduh ulang menghasilkan PDF identik secara visual dengan unduhan pertama, termasuk setelah judul kegiatan diubah dan versi layout dinaikkan.
 - Semua POST menolak permintaan tanpa token CSRF yang valid.
 - Masukan `<script>` pada nama tidak dieksekusi di halaman mana pun.
-- Operator yang membuka alamat admin menerima 403, dan operator tidak dapat membuka sertifikat milik orang lain.
+- Operator yang membuka alamat admin menerima 403. Semua operator melihat semua sertifikat (PRD RW-07).
 - Folder `config`, `src`, `storage`, dan `assets/templates` tidak dapat diakses lewat alamat web.
 - `.env` tidak ada di repositori dan riwayat commit.
 - PDF terbuka normal di Chrome, Adobe Reader, dan ponsel, font tertanam, teks dapat dipilih.

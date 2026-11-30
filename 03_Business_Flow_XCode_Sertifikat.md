@@ -103,7 +103,7 @@ Alur ujung ke ujung dari masuk ke aplikasi sampai sertifikat seminar sampai di t
 | 2 | Operator | Memilih bootcamp, mis. X-Code Bootcamp #14 | Mengisi program bawaan bila ada | Program terisi |
 | 3 | Operator | Mengisi nama, perusahaan, tanggal mulai, tanggal selesai, tanggal terbit | Memvalidasi tanggal mulai tidak setelah tanggal selesai | Data siap |
 | 4 | Operator | Menekan Pratinjau (opsional) | Membuat PDF bertanda air PRATINJAU | PDF di tab baru |
-| 5 | Operator | Menekan Terbitkan & Unduh | Menyimpan sertifikat tanpa nomor dan urut, merender PDF tanpa nomor dan QR | Sertifikat Terbit |
+| 5 | Operator | Menekan Terbitkan & Unduh | Kegiatan bernomor: mengalokasikan nomor dan mencetak SERTIFIKAT BOOTCAMP ber-QR. Tanpa nomor: mencetak SERTIFIKAT PENCAPAIAN | Sertifikat Terbit |
 | 6 | Sistem | Selesai | Mengirim PDF dan mencatat audit | Berkas terunduh |
 
 Bila kegiatan bootcamp memiliki `bernomor` aktif, alur mengikuti 3.2 untuk bagian nomor.

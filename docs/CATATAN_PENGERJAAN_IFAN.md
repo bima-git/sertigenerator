@@ -137,6 +137,14 @@ Bootcamp **tidak** mencetak nomor, URL verifikasi, dan QR — sama dengan sampel
 
 ---
 
+### E. Bootcamp Bernomor (`bootcamp_bernomor` versi 1.0, 30 November 2026)
+
+Semua kegiatan bootcamp bawaan bernomor, tetapi layout `bootcamp` tidak punya elemen nomor dan QR sehingga nomornya tidak tercetak. Kegiatan bernomor kini memakai layout sendiri, diukur dari contoh asli X-Code Bootcamp #15: judul "SERTIFIKAT BOOTCAMP", dua subjudul 21 pt, nomor dan QR di posisi seminar, nama mengecil sampai 24 pt agar satu baris (`min_satu_baris`), dan kalimat masa partisipasi dengan kata "Peserta" tebal (`kata_tebal`). Penanda tangan Cynthia, Direktur. Pemilihan layout ada di `LayoutConfig::kunci()`.
+
+Perbaikan pada tanda air tile: `Text()` TCPDF menjepit koordinat ke dalam halaman, sehingga petak di luar halaman menimpa petak lain. Tiap petak kini diposisikan lewat translasi.
+
+---
+
 ## 5. Versi & Arsip Layout
 
 ### A. Aturan
