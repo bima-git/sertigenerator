@@ -34,26 +34,17 @@ return new class extends Migration
     }
 
     /**
-     * Hapus index dan kolom email.
+     * Sengaja no-op.
      *
-     * Rollback ini menghapus data email. Jangan dijalankan tanpa backup
-     * pada database yang sudah berisi email pengguna.
+     * Migrasi ini bisa menjadi no-op pada database yang sudah menjalankan
+     * 2026_11_27_120000_add_email_to_users_table.php. Karena ownership kolom
+     * dan index tidak dapat dipastikan, rollback di sini berisiko menghapus
+     * objek yang dibuat migrasi lain. Kebijakan rollback bersifat forward-only;
+     * pemulihan skema dilakukan lewat backup, bukan down().
      */
     public function down(): void
     {
-        $index = $this->emailUniqueIndex();
-
-        if ($index !== null) {
-            Schema::table('users', function (Blueprint $table) use ($index) {
-                $table->dropUnique($index['name']);
-            });
-        }
-
-        if (Schema::hasColumn('users', 'email')) {
-            Schema::table('users', function (Blueprint $table) {
-                $table->dropColumn('email');
-            });
-        }
+        //
     }
 
     /**

@@ -126,7 +126,7 @@ ADMIN_PASSWORD="GantiDenganPasswordKuatDanUnikMinimal12Karakter!"
 Perilaku `AdminUserSeeder` untuk akun admin yang sudah ada:
 - Email yang masih kosong (`NULL`) akan diisi dari `ADMIN_EMAIL` bila variabel tersebut tersedia.
 - Email yang sudah terisi **tidak pernah ditimpa**.
-- Bila email admin yang sudah ada berbeda dengan `ADMIN_EMAIL`, seeder hanya memberi peringatan dan tidak mengubahnya. Formulir Pengguna belum menyimpan email, jadi perubahan email akun lama harus dilakukan langsung di database oleh pengembang sampai modul pengelolaan email tersedia.
+- Bila email admin yang sudah ada berbeda dengan `ADMIN_EMAIL`, seeder hanya memberi peringatan dan tidak mengubahnya. Email akun lama yang masih kosong dapat diisi lewat formulir Ubah pengguna di menu Pengguna.
 - Bila pengisian email gagal karena email tersebut sudah dipakai akun lain, seeder berhenti dengan error dan email admin tidak berubah.
 - Username, nama, kata sandi, peran, dan status akun yang sudah ada tidak diubah oleh seeder.
 
@@ -152,6 +152,17 @@ Catatan data contoh (`DemoDataSeeder`):
 - Ingin mengulang dari nol: `php artisan migrate:fresh --seed` (menghapus **semua** data lokal).
 
 > **Kenapa data tiap anggota tim berbeda?** Isi database tidak ikut di git. Setiap laptop punya database sendiri (SQLite atau MySQL sesuai `DB_CONNECTION` di `.env` masing-masing), jadi sertifikat yang diterbitkan di satu laptop tidak muncul di laptop lain. Jalankan seeder di atas supaya semua orang punya data contoh yang sama.
+
+---
+
+### Login dengan email dan reset kata sandi
+
+- Halaman Masuk menerima **email atau username** (masa transisi). Akun lama tanpa email tetap bisa masuk dengan username; Admin mengisi emailnya di **Pengguna → Ubah**. Isi `ADMIN_EMAIL` di `.env` agar akun admin awal ikut punya email.
+- **Lupa kata sandi** (`/lupa-sandi`) mengirim tautan reset ke email akun. Atur pengiriman email di `.env`:
+  - Development: `MAIL_MAILER=log`. Email tidak terkirim, isinya (termasuk tautan reset) ditulis ke `storage/logs/laravel.log`.
+  - Production: `MAIL_MAILER=smtp` beserta `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS` dari akun SMTP resmi. **Kredensial hanya di `.env`, jangan di-commit.**
+- Tautan di email reset memakai `APP_URL`. Isi dengan alamat aplikasi yang sebenarnya (misalnya `http://127.0.0.1:8123` untuk server lokal di port itu).
+- Reset kata sandi oleh Admin (tombol **Reset Sandi**) tetap tersedia untuk akun tanpa email.
 
 ---
 
@@ -182,7 +193,7 @@ npm run build
 ## 6. Fitur yang Tersedia (Kondisi Aktual Repository)
 
 ### A. Autentikasi & Keamanan Akun
-* **Masuk & Keluar:** Login menggunakan username dan password ter-hash (`/masuk`), logout dengan pembersihan sesi aman (`/keluar`).
+* **Masuk & Keluar:** Login menggunakan email atau username dan password ter-hash (`/masuk`), logout dengan pembersihan sesi aman (`/keluar`).
 * **Proteksi Percobaan Masuk:** Penguncian akun otomatis selama 10 menit setelah 5 kali gagal login berturut-turut.
 * **Manajemen Sesi:** Sesi kedaluwarsa otomatis setelah 8 jam (480 menit) tanpa aktivitas, regenerasi token sesi saat login untuk mencegah session fixation.
 * **Pengaturan Akun Pengguna:** Pengguna dapat memperbarui nama dan mengganti kata sandi mandiri (`/akun`).
