@@ -38,7 +38,7 @@
                 @error($name) <p class="error"><i class="ph-fill ph-warning-circle"></i>{{ $message }}</p> @enderror
             </div>
         @endforeach
-        <div class="flex justify-end">
+        <div class="form-actions flex justify-end">
             <button class="btn btn-primary" data-loading-text="Menyimpan"><i class="ph ph-floppy-disk"></i><span data-label>Simpan Kata Sandi</span></button>
         </div>
     </form>

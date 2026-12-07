@@ -74,8 +74,9 @@
             </div>
 
             <div class="field md:col-span-2" data-for="bootcamp">
-                <label for="perusahaan" class="label">Perusahaan penempatan</label>
+                <label for="perusahaan" class="label">Perusahaan penempatan <span class="font-normal text-muted">(opsional)</span></label>
                 <input id="perusahaan" name="perusahaan" class="input" maxlength="150" value="{{ old('perusahaan') }}" placeholder="PT Teknologi Keamanan Digital" @error('perusahaan') aria-invalid="true" @enderror>
+                <p class="hint">Disimpan di riwayat, tidak tercetak di sertifikat.</p>
                 @error('perusahaan') <p class="error"><i class="ph-fill ph-warning-circle"></i>{{ $message }}</p> @enderror
             </div>
             <div class="field" data-for="bootcamp">
@@ -89,6 +90,8 @@
                 <p id="selesai-error" class="error" hidden><i class="ph-fill ph-warning-circle"></i>Tanggal selesai tidak boleh sebelum tanggal mulai.</p>
                 @error('tanggal_selesai') <p class="error"><i class="ph-fill ph-warning-circle"></i>{{ $message }}</p> @enderror
             </div>
+
+            <p id="tanggal-note" class="hint md:col-span-2 -mt-2" hidden>Bootcamp tanpa nomor mencetak Sertifikat Pencapaian: tanggal mulai dan selesai hanya disimpan di riwayat.</p>
 
             {{-- Penomoran --}}
             <div class="field" data-numbered>
@@ -141,13 +144,16 @@
                 </div>
                 <div>
                     <dt class="text-muted">Judul tercetak</dt>
-                    <dd id="sum-title" class="mt-1 text-fg leading-relaxed">Pilih kegiatan untuk melihat judul.</dd>
+                    <dd id="sum-title" class="mt-1 text-fg leading-relaxed whitespace-pre-line"
+                        data-bernomor="{{ config('layout.bootcamp_bernomor.elements.judul_besar.text') }}"
+                        data-tanpa-nomor="{{ config('layout.bootcamp.elements.judul_besar.text') }}">Pilih kegiatan untuk melihat judul.</dd>
                 </div>
                 <div data-warnings hidden>
                     <dt class="text-muted mb-2">Peringatan</dt>
                     <dd><ul id="sum-warnings" class="grid gap-2"></ul></dd>
                 </div>
                 <p id="sum-source" class="hint flex gap-1.5" hidden><i class="ph ph-plug"></i>Nomor dihitung di peramban karena layanan nomor belum terhubung. Server tetap memeriksa ulang.</p>
+                <button type="button" class="btn btn-ghost btn-sm justify-self-start -ml-3" data-open="layout-modal"><i class="ph ph-image"></i>Lihat Layout Contoh</button>
             </dl>
         </div>
     </aside>
@@ -165,4 +171,18 @@
         <p id="submit-reason" class="hint mt-1.5 sm:text-right max-sm:text-xs empty:hidden" aria-live="polite"></p>
     </div>
 </form>
+
+<dialog id="layout-modal" class="modal !w-[min(960px,calc(100vw-32px))]" aria-labelledby="layout-title" data-url="{{ route('layout.sample', '__jenis__') }}">
+    <div class="p-5 grid gap-4">
+        <div class="flex items-start justify-between gap-3">
+            <div>
+                <h2 id="layout-title" class="text-lg font-semibold">Layout contoh <span data-layout-jenis></span></h2>
+                <p class="text-sm">Data contoh bertanda air, bukan sertifikat resmi.</p>
+            </div>
+            <button type="button" class="btn btn-icon flex-none" data-close aria-label="Tutup"><i class="ph ph-x"></i></button>
+        </div>
+        <iframe title="Contoh tata letak sertifikat" class="block w-full rounded-xl border border-line bg-white" style="aspect-ratio: 842 / 595; height: auto; max-height: 60vh"></iframe>
+        <a href="#" target="_blank" rel="noopener" class="btn btn-secondary justify-self-end"><i class="ph ph-arrow-square-out"></i>Buka di tab baru</a>
+    </div>
+</dialog>
 @endsection

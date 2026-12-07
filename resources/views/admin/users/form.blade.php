@@ -50,7 +50,7 @@
         <span><span class="block text-sm font-medium text-fg">Akun aktif</span><span class="block text-xs text-muted">{{ $self ? 'Tidak tersedia untuk akun sendiri.' : 'Matikan untuk menonaktifkan tanpa menghapus riwayat.' }}</span></span>
     </label>
     @error('aktif') <p class="error md:col-span-2"><i class="ph-fill ph-warning-circle"></i>{{ $message }}</p> @enderror
-    <div class="md:col-span-2 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end pt-2">
+    <div class="form-actions md:col-span-2 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end pt-2">
         <a href="{{ route('admin.users.index') }}" class="btn btn-ghost">Kembali</a>
         <button class="btn btn-primary" data-loading-text="Menyimpan"><i class="ph ph-floppy-disk"></i><span data-label>Simpan Pengguna</span></button>
     </div>

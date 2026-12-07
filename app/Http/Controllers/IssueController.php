@@ -6,12 +6,14 @@ use App\Exceptions\TextOverflowException;
 use App\Http\Requests\IssueRequest;
 use App\Models\Certificate;
 use App\Models\Event;
-use App\Models\User;
+use App\Pdf\CertificateRenderer;
 use App\Services\IssueService;
 use App\Services\NumberAllocator;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Validation\ValidationException;
 
 class IssueController extends Controller
 {
@@ -20,7 +22,7 @@ class IssueController extends Controller
      *
      * Rute: GET /terbitkan (Nama: issue.form)
      */
-    public function create(): \Illuminate\Contracts\View\View
+    public function create(): View
     {
         return view('issue.create', [
             'events' => Event::query()->aktif()
@@ -38,7 +40,7 @@ class IssueController extends Controller
     {
         $validated = $request->validate([
             'jenis' => ['nullable', 'string', 'in:seminar,bootcamp'],
-            'q'     => ['nullable', 'string', 'max:100'],
+            'q' => ['nullable', 'string', 'max:100'],
         ]);
 
         $query = Event::query()->aktif();
@@ -77,10 +79,10 @@ class IssueController extends Controller
     public function suggest(Request $request, NumberAllocator $allocator): JsonResponse
     {
         $validated = $request->validate([
-            'event_id'       => ['required', 'integer', 'exists:events,id'],
-            'seri'           => ['nullable', 'integer', 'min:1', 'max:999'],
+            'event_id' => ['required', 'integer', 'exists:events,id'],
+            'seri' => ['nullable', 'integer', 'min:1', 'max:999'],
             'tanggal_terbit' => ['nullable', 'date'],
-            'urut'           => ['nullable', 'integer', 'min:1', 'max:999'],
+            'urut' => ['nullable', 'integer', 'min:1', 'max:999'],
         ]);
 
         $event = Event::query()->findOrFail($validated['event_id']);
@@ -95,6 +97,16 @@ class IssueController extends Controller
             $manualUrut
         );
 
+        // Nomor sudah dipakai: sebutkan pemegangnya (Design System bagian 10).
+        if ($suggestion['bernomor'] && ! $suggestion['is_available']) {
+            $suggestion['dipakai_oleh'] = Certificate::query()
+                ->where('event_id', $event->id)
+                ->where('seri', $suggestion['seri'])
+                ->where('urut', $suggestion['urut_aktif'])
+                ->where('tahun', $suggestion['tahun'])
+                ->value('nama_peserta');
+        }
+
         return response()->json($suggestion);
     }
 
@@ -108,7 +120,7 @@ class IssueController extends Controller
     {
         $validated = $request->validate([
             'event_id' => ['required', 'integer'],
-            'nama'     => ['required', 'string', 'max:100'],
+            'nama' => ['required', 'string', 'max:100'],
         ]);
 
         $nama = mb_strtolower(trim(preg_replace('/\s+/u', ' ', $validated['nama'])));
@@ -128,7 +140,7 @@ class IssueController extends Controller
      *
      * Rute: POST /api/cek-teks (Nama: api.text-check)
      */
-    public function checkText(IssueRequest $request, IssueService $issueService): JsonResponse
+    public function checkText(IssueRequest $request, IssueService $issueService, CertificateRenderer $renderer): JsonResponse
     {
         try {
             $issueService->preview($request->validated());
@@ -138,7 +150,13 @@ class IssueController extends Controller
             return response()->json(['muat' => null]); // Data belum lengkap/valid; pesan lain sudah menangani.
         }
 
-        return response()->json(['muat' => true]);
+        $data = $request->validated();
+        // Panel ringkasan menampilkan judul seminar per baris seperti yang tercetak.
+        $judul = $data['jenis'] === 'seminar'
+            ? $renderer->barisJudulSeminar(($data['judul_cetak'] ?? '') ?: Event::query()->findOrFail($data['event_id'])->judul)
+            : null;
+
+        return response()->json(['muat' => true, 'judul' => $judul]);
     }
 
     /**
@@ -155,14 +173,14 @@ class IssueController extends Controller
         try {
             $result = $issueService->issue($request->validated(), $user);
         } catch (\InvalidArgumentException $e) {
-            throw \Illuminate\Validation\ValidationException::withMessages([
+            throw ValidationException::withMessages([
                 'event_id' => [$e->getMessage()],
             ]);
         }
 
         return response($result['pdf'], 200, [
-            'Content-Type'         => 'application/pdf',
-            'Content-Disposition'  => "attachment; filename=\"{$result['filename']}\"",
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => "attachment; filename=\"{$result['filename']}\"",
             'X-Certificate-Number' => $result['nomor'] ?? '',
         ]);
     }
@@ -177,13 +195,13 @@ class IssueController extends Controller
         try {
             $result = $issueService->preview($request->validated());
         } catch (\InvalidArgumentException $e) {
-            throw \Illuminate\Validation\ValidationException::withMessages([
+            throw ValidationException::withMessages([
                 'event_id' => [$e->getMessage()],
             ]);
         }
 
         return response($result['pdf'], 200, [
-            'Content-Type'        => 'application/pdf',
+            'Content-Type' => 'application/pdf',
             'Content-Disposition' => "inline; filename=\"{$result['filename']}\"",
         ]);
     }

@@ -101,11 +101,18 @@ DB_USERNAME=root
 DB_PASSWORD=rahasia_anda
 ```
 
-### Langkah 5: Migrasi Basis Data
+### Langkah 5: Migrasi Basis Data dan Font Sertifikat
 Jalankan migrasi skema tabel (users, events, certificates, audit_logs, sessions, cache, jobs):
 ```bash
 php artisan migrate
 ```
+
+Lalu **wajib** impor font sertifikat dari `assets/fonts` (hasilnya di `storage/app/fonts`, tidak ikut git). Tanpa langkah ini PDF memakai font cadangan Times dan tampilannya berbeda dari sertifikat asli:
+```bash
+php artisan certificates:import-fonts
+```
+
+> Jalan pintas pemasangan baru: `composer setup` menjalankan Langkah 2 sampai 5 dengan SQLite, termasuk impor font dan build aset. Setelah itu lanjut ke Langkah 6.
 
 ### Langkah 6: Konfigurasi Akun Administrator Awal & Data Seeder
 Pada file `.env`, tentukan kredensial akun administrator awal yang akan dibuat oleh seeder. Pastikan **Langkah 5 (migrasi) sudah selesai** sebelum menjalankan seeder, karena seeder membutuhkan kolom `users.email` dari migrasi tersebut.
@@ -162,7 +169,11 @@ Catatan data contoh (`DemoDataSeeder`):
   - Development: `MAIL_MAILER=log`. Email tidak terkirim, isinya (termasuk tautan reset) ditulis ke `storage/logs/laravel.log`.
   - Production: `MAIL_MAILER=smtp` beserta `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS` dari akun SMTP resmi. **Kredensial hanya di `.env`, jangan di-commit.**
 - Tautan di email reset memakai `APP_URL`. Isi dengan alamat aplikasi yang sebenarnya (misalnya `http://127.0.0.1:8123` untuk server lokal di port itu).
-- Reset kata sandi oleh Admin (tombol **Reset Sandi**) tetap tersedia untuk akun tanpa email.
+- Reset kata sandi oleh Admin (tombol **Reset Sandi**) tetap tersedia untuk akun tanpa email. Selama pengiriman email belum diatur, halaman Lupa kata sandi memberi tahu pengguna agar menghubungi Admin.
+- **Satu-satunya Admin lupa kata sandi** dan email belum diatur: jalankan `php artisan tinker` di server, lalu ketik baris berikut (ganti `admin` dan `SandiBaruYangKuat`):
+  ```php
+  App\Models\User::where('username', 'admin')->firstOrFail()->forceFill(['password' => Hash::make('SandiBaruYangKuat'), 'gagal_login' => 0, 'terkunci_sampai' => null])->save();
+  ```
 
 ---
 
@@ -196,7 +207,9 @@ npm run build
 * **Masuk & Keluar:** Login menggunakan email atau username dan password ter-hash (`/masuk`), logout dengan pembersihan sesi aman (`/keluar`).
 * **Proteksi Percobaan Masuk:** Penguncian akun otomatis selama 10 menit setelah 5 kali gagal login berturut-turut.
 * **Manajemen Sesi:** Sesi kedaluwarsa otomatis setelah 8 jam (480 menit) tanpa aktivitas, regenerasi token sesi saat login untuk mencegah session fixation.
-* **Pengaturan Akun Pengguna:** Pengguna dapat memperbarui nama dan mengganti kata sandi mandiri (`/akun`).
+* **Pengaturan Akun Pengguna:** Pengguna melihat profilnya dan mengganti kata sandi mandiri (`/akun`). Nama dan email diubah oleh Admin.
+* **Lupa Kata Sandi:** Tautan reset dikirim ke email akun (`/lupa-sandi`).
+* **Batas Laju:** Masuk 10 percobaan per menit; penerbitan dan pratinjau 30 per menit per pengguna.
 
 ### B. Event Management (Backend Administrasi Kegiatan)
 * **Tambah Kegiatan:** Admin dapat mendaftarkan kegiatan baru (`/admin/kegiatan/baru`) dengan atribut jenis (seminar/bootcamp), kode, judul, penerbit, program bawaan, opsi nomor, dan opsi QR.
@@ -235,6 +248,57 @@ npm run build
 * **Pencatatan Audit:** Seluruh peristiwa sistem (`masuk`, `gagal_masuk`, `terbit`, `unduh_ulang`, `batal`, `ubah_event`, `ubah_user`) dicatat ke tabel `audit_logs` bersama identitas pengguna, target, rincian tindakan, alamat IP, dan stempel waktu.
 * **Keamanan Kredensial:** Kata sandi, hash kata sandi, maupun kata sandi sementara tidak pernah dicatat ke audit log.
 * **Pemantauan Admin:** Admin dapat memantau dan memfilter log audit berdasarkan jenis aksi (`/admin/audit`).
+
+---
+
+## Menambah Kegiatan
+
+1. Masuk sebagai Admin, buka **Kegiatan → Tambah Kegiatan**.
+2. Pilih jenis, isi kode sesuai dokumen aturan kode XCODE (teks, boleh sama dengan versi kegiatan lain setelah konfirmasi), penerbit, dan judul.
+3. Atur sakelar **Bernomor**, **Pakai QR**, dan **Aktif**. Kegiatan aktif langsung muncul di form Terbitkan.
+
+Untuk memasukkan banyak kegiatan sekaligus, tambahkan barisnya di `database/seeders/EventSeeder.php` lalu jalankan `php artisan db:seed --class=EventSeeder` (aman diulang, tidak dobel).
+
+## Dua Format Sertifikat Bootcamp
+
+Format dipilih otomatis dari sakelar **Bernomor** pada kegiatan:
+
+| Kegiatan bootcamp | Judul tercetak | Isi | Layout |
+|---|---|---|---|
+| Bernomor | SERTIFIKAT BOOTCAMP | Nomor, QR (bila dinyalakan), nama kegiatan, program, masa partisipasi | `config/layout/bootcamp_bernomor.php` |
+| Tanpa nomor | SERTIFIKAT PENCAPAIAN | Program sebagai nama ujian dan kalimat kelulusan | `config/layout/bootcamp.php` |
+
+Perusahaan penempatan hanya disimpan di riwayat dan tidak tercetak.
+
+## Kalibrasi Layout Sertifikat
+
+Koordinat, font, dan ukuran teks ada di `config/layout/{jenis}.php` (bootcamp bernomor: `bootcamp_bernomor.php`). Periksa hasilnya di menu **Uji Layout** (garis bantu 10 mm dan nama uji bebas), atau cetak sampel dengan `php artisan certificates:make-samples --guides`. Bila koordinat diubah setelah ada sertifikat terbit, salin berkas lama ke `config/layout/arsip/{jenis}-{versi}.php` dan naikkan nilai `versi` supaya unduh ulang lama tidak berubah. Langkah lengkap: [docs/CATATAN_PENGERJAAN_IFAN.md](docs/CATATAN_PENGERJAAN_IFAN.md) bagian Prosedur Kalibrasi.
+
+## Menambah Jenis Sertifikat Baru
+
+Jenis saat ini `seminar` dan `bootcamp`. Untuk jenis ketiga, ubah semua bagian ini:
+
+| Bagian | Berkas |
+|---|---|
+| Kolom `jenis` (enum) di tabel `events` dan `certificates` | migrasi baru di `database/migrations/` |
+| Validasi jenis | `app/Http/Requests/EventRequest.php`, `IssueRequest.php`, dan `IssueController@events` |
+| Data yang dicetak | `app/Services/IssueService.php` (`buildDataCetak`) dan `app/Pdf/CertificateDataMapper.php` |
+| Layout PDF dan latar | `config/layout/{jenis}.php`, `assets/templates/` |
+| Data contoh Uji Layout | `app/Services/SampleCertificateData.php` |
+| Rute contoh layout | `routes/web.php` (`layout.sample`, daftar jenis) |
+| Tampilan | segmen jenis dan field di `resources/views/issue/create.blade.php` + `resources/js/issue-form.js`; form dan saringan Kegiatan serta Riwayat |
+
+Tutup dengan test untuk penerbitan jenis baru.
+
+## Pemasangan di Server (Produksi)
+
+- `.env`: `APP_ENV=production`, **`APP_DEBUG=false`**, `APP_URL` alamat asli (dipakai tautan reset kata sandi), `DB_CONNECTION=mysql`, `MAIL_MAILER=smtp` dengan akun resmi.
+- Document root web server **harus** folder `public/`; folder `config/`, `storage/`, dan `assets/` tidak boleh bisa dibuka lewat web.
+- `storage/` dan `bootstrap/cache/` harus bisa ditulis PHP.
+- `composer install --no-dev --optimize-autoloader`, `npm ci && npm run build`, `php artisan migrate --force`, `php artisan certificates:import-fonts`, lalu `php artisan config:cache` dan `php artisan route:cache`.
+- Pemasangan pertama: isi `ADMIN_*` di `.env`, lalu `php artisan db:seed --class=AdminUserSeeder --force` dan `php artisan db:seed --class=EventSeeder --force`. Jangan jalankan `db:seed` tanpa `--class` di produksi.
+- Ekstensi PHP `gd` wajib untuk gambar sertifikat.
+- Bila halaman galat menampilkan **kode rujukan**, cari kode itu di `storage/logs/laravel.log`.
 
 ---
 

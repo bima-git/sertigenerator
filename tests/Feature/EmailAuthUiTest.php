@@ -8,6 +8,9 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Password;
+use Illuminate\Support\MessageBag;
+use Illuminate\Support\ViewErrorBag;
+use Symfony\Component\Mailer\Exception\TransportException;
 use Tests\TestCase;
 
 /**
@@ -101,7 +104,7 @@ class EmailAuthUiTest extends TestCase
         ])->assertSessionHasErrors('email');
         $this->assertTrue(Hash::check('rahasia-panjang-1', $u->fresh()->password));
 
-        $this->withSession(['errors' => (new \Illuminate\Support\ViewErrorBag)->put('default', new \Illuminate\Support\MessageBag(['email' => ['Tautan reset tidak berlaku lagi.']]))])
+        $this->withSession(['errors' => (new ViewErrorBag)->put('default', new MessageBag(['email' => ['Tautan reset tidak berlaku lagi.']]))])
             ->get('/reset-sandi/salah?email=rina@contoh.test')->assertSee('Minta tautan baru');
     }
 
@@ -119,8 +122,8 @@ class EmailAuthUiTest extends TestCase
     public function test_smtp_gagal_tetap_menjawab_sama(): void
     {
         $this->user();
-        \Illuminate\Support\Facades\Password::shouldReceive('sendResetLink')
-            ->andThrow(new \Symfony\Component\Mailer\Exception\TransportException('SMTP mati'));
+        Password::shouldReceive('sendResetLink')
+            ->andThrow(new TransportException('SMTP mati'));
 
         $this->from('/lupa-sandi')->post('/lupa-sandi', ['email' => 'rina@contoh.test'])
             ->assertRedirect('/lupa-sandi')->assertSessionHas('status');

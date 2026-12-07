@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Enums\CertificateMode;
+use App\Exceptions\TextOverflowException;
 use App\Pdf\CertificateRenderer;
 use App\Services\SampleCertificateData;
 use DateTimeImmutable;
@@ -36,12 +37,13 @@ final class CertificatePreviewController extends Controller
             'mode' => $mode,
             'modeTersedia' => CertificateMode::cases(),
             'guides' => $guides,
-            'pdfUrl' => route('pratinjau.pdf', [
+            'namaUji' => mb_substr(trim((string) $request->query('nama', '')), 0, 100),
+            'pdfUrl' => route('pratinjau.pdf', array_filter([
                 'jenis' => $jenis,
                 'sampel' => $sampel['berkas'],
                 'mode' => $mode->value,
-                'guides' => $guides ? 1 : 0,
-            ]),
+                'nama' => mb_substr(trim((string) $request->query('nama', '')), 0, 100),
+            ]) + ['guides' => $guides ? 1 : 0]),
         ]);
     }
 
@@ -53,18 +55,52 @@ final class CertificatePreviewController extends Controller
         $semua = $samples->samples($this->tanggalTerbit());
         [$jenis, $sampel, $mode, $guides] = $this->pilihan($request, $semua);
 
-        $isi = $renderer->render(
-            $jenis,
-            $sampel['data'],
-            $mode,
-            $this->denganLatar($request, $jenis),
-            null,
-            $guides,
-        );
+        try {
+            $isi = $renderer->render(
+                $jenis,
+                $sampel['data'],
+                $mode,
+                $this->denganLatar($request, $jenis),
+                null,
+                $guides,
+            );
+        } catch (TextOverflowException) {
+            // Tampil di dalam bingkai pratinjau: nama uji memang boleh dibuat kepanjangan.
+            return response('Nama contoh tidak muat di sertifikat walau huruf sudah diperkecil. Persingkat nama uji.', 422, [
+                'Content-Type' => 'text/plain; charset=UTF-8',
+            ]);
+        }
 
+        return $this->kirim($isi, $sampel['berkas']);
+    }
+
+    /**
+     * Contoh tata letak untuk form Terbitkan (Design System 7.3 "Lihat Layout Contoh"):
+     * data contoh bertanda air PRATINJAU, boleh dibuka semua pengguna yang masuk.
+     */
+    public function contoh(
+        Request $request,
+        string $jenis,
+        CertificateRenderer $renderer,
+        SampleCertificateData $samples,
+    ): Response {
+        // Bootcamp punya dua format; ?bernomor=0 memilih yang tanpa nomor.
+        $sampel = collect($samples->samples($this->tanggalTerbit()))->first(
+            fn (array $item): bool => $item['jenis'] === $jenis
+                && ($jenis !== 'bootcamp' || isset($item['data']['nomor_lengkap']) === $request->boolean('bernomor', true)),
+        );
+        abort_unless($sampel, 404);
+
+        $isi = $renderer->render($jenis, $sampel['data'], CertificateMode::Pratinjau, $this->denganLatar($request, $jenis));
+
+        return $this->kirim($isi, $sampel['berkas']);
+    }
+
+    private function kirim(string $isi, string $berkas): Response
+    {
         return response($isi, 200, [
             'Content-Type' => 'application/pdf',
-            'Content-Disposition' => 'inline; filename="'.$sampel['berkas'].'"',
+            'Content-Disposition' => 'inline; filename="'.$berkas.'"',
             'Cache-Control' => 'no-store',
         ]);
     }
@@ -103,6 +139,12 @@ final class CertificatePreviewController extends Controller
         }
 
         $mode = CertificateMode::tryFrom((string) $request->query('mode', '')) ?? CertificateMode::Terbit;
+
+        // Nama uji bebas untuk memeriksa nama panjang (Design System 7.3, Uji Layout).
+        $namaUji = mb_substr(trim((string) $request->query('nama', '')), 0, 100);
+        if ($namaUji !== '') {
+            $sampel['data']['nama_peserta'] = $namaUji;
+        }
 
         return [$jenis, $sampel, $mode, $request->boolean('guides')];
     }

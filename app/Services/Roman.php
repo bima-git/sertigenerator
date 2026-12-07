@@ -27,8 +27,6 @@ class Roman
     /**
      * Konversi angka bulan (1 - 12) ke angka Romawi.
      *
-     * @param int $month
-     * @return string
      * @throws InvalidArgumentException
      */
     public static function fromMonth(int $month): string
@@ -43,8 +41,6 @@ class Roman
     /**
      * Konversi angka integer positif ke angka Romawi umum (1 s.d. 3999).
      *
-     * @param int $number
-     * @return string
      * @throws InvalidArgumentException
      */
     public static function toRoman(int $number): string

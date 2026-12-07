@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use App\Exceptions\DuplicateNumberException;
 use App\Exceptions\RenderException;
-use App\Models\AuditLog;
 use App\Models\Certificate;
 use App\Models\Event;
 use App\Models\User;
@@ -17,7 +16,9 @@ class IssueCertificateTest extends TestCase
     use RefreshDatabase;
 
     private User $user;
+
     private Event $seminarEvent;
+
     private Event $bootcampEvent;
 
     protected function setUp(): void
@@ -55,11 +56,11 @@ class IssueCertificateTest extends TestCase
     public function test_issue_seminar_certificate_success(): void
     {
         $payload = [
-            'jenis'          => 'seminar',
-            'event_id'       => $this->seminarEvent->id,
-            'nama_peserta'   => "Mu'ammal Hamidy",
+            'jenis' => 'seminar',
+            'event_id' => $this->seminarEvent->id,
+            'nama_peserta' => "Mu'ammal Hamidy",
             'tanggal_terbit' => '2026-10-24',
-            'seri'           => 1,
+            'seri' => 1,
         ];
 
         $response = $this->actingAs($this->user)->post(route('issue.store'), $payload);
@@ -71,20 +72,20 @@ class IssueCertificateTest extends TestCase
 
         // Pastikan baris sertifikat tersimpan di database
         $this->assertDatabaseHas('certificates', [
-            'event_id'      => $this->seminarEvent->id,
-            'jenis'         => 'seminar',
-            'seri'          => 1,
-            'urut'          => 1,
-            'tahun'         => 2026,
+            'event_id' => $this->seminarEvent->id,
+            'jenis' => 'seminar',
+            'seri' => 1,
+            'urut' => 1,
+            'tahun' => 2026,
             'nomor_lengkap' => '35/001/001/Xcodetraining/X/2026',
-            'nama_peserta'  => "Mu'ammal Hamidy",
-            'status'        => 'terbit',
+            'nama_peserta' => "Mu'ammal Hamidy",
+            'status' => 'terbit',
         ]);
 
         // Pastikan jejak audit tercatat
         $this->assertDatabaseHas('audit_logs', [
             'user_id' => $this->user->id,
-            'aksi'    => 'terbit',
+            'aksi' => 'terbit',
         ]);
     }
 
@@ -95,14 +96,14 @@ class IssueCertificateTest extends TestCase
     public function test_issue_bootcamp_certificate_success(): void
     {
         $payload = [
-            'jenis'           => 'bootcamp',
-            'event_id'        => $this->bootcampEvent->id,
-            'nama_peserta'    => 'Akrom Masani Iksanul Amri',
-            'program'         => 'Penetration Testing & Cyber Security',
-            'perusahaan'      => 'PT Teknologi Keamanan Digital',
-            'tanggal_mulai'   => '2026-08-01',
+            'jenis' => 'bootcamp',
+            'event_id' => $this->bootcampEvent->id,
+            'nama_peserta' => 'Akrom Masani Iksanul Amri',
+            'program' => 'Penetration Testing & Cyber Security',
+            'perusahaan' => 'PT Teknologi Keamanan Digital',
+            'tanggal_mulai' => '2026-08-01',
             'tanggal_selesai' => '2026-11-01',
-            'tanggal_terbit'  => '2026-11-05',
+            'tanggal_terbit' => '2026-11-05',
         ];
 
         $response = $this->actingAs($this->user)->post(route('issue.store'), $payload);
@@ -124,9 +125,9 @@ class IssueCertificateTest extends TestCase
     public function test_preview_certificate_does_not_save_to_database(): void
     {
         $payload = [
-            'jenis'          => 'seminar',
-            'event_id'       => $this->seminarEvent->id,
-            'nama_peserta'   => 'Calon Peserta',
+            'jenis' => 'seminar',
+            'event_id' => $this->seminarEvent->id,
+            'nama_peserta' => 'Calon Peserta',
             'tanggal_terbit' => '2026-10-24',
         ];
 
@@ -150,6 +151,7 @@ class IssueCertificateTest extends TestCase
     {
         if (str_contains($pdfContent, $needle)) {
             $this->assertTrue(true);
+
             return;
         }
 
@@ -181,9 +183,9 @@ class IssueCertificateTest extends TestCase
             ->andThrow(new RenderException('Simulasi kegagalan TCPDF memori'));
 
         $payload = [
-            'jenis'          => 'seminar',
-            'event_id'       => $this->seminarEvent->id,
-            'nama_peserta'   => 'Peserta Uji Gagal',
+            'jenis' => 'seminar',
+            'event_id' => $this->seminarEvent->id,
+            'nama_peserta' => 'Peserta Uji Gagal',
             'tanggal_terbit' => '2026-10-24',
         ];
 
@@ -205,24 +207,24 @@ class IssueCertificateTest extends TestCase
     {
         // Terbitkan nomor 1
         $this->actingAs($this->user)->post(route('issue.store'), [
-            'jenis'          => 'seminar',
-            'event_id'       => $this->seminarEvent->id,
-            'nama_peserta'   => 'Peserta Pertama',
+            'jenis' => 'seminar',
+            'event_id' => $this->seminarEvent->id,
+            'nama_peserta' => 'Peserta Pertama',
             'tanggal_terbit' => '2026-10-24',
-            'seri'           => 1,
-            'urut'           => 1,
+            'seri' => 1,
+            'urut' => 1,
         ]);
 
         // Coba terbitkan lagi dengan nomor urut 1 yang sama
         $this->expectException(DuplicateNumberException::class);
 
         $this->actingAs($this->user)->withoutExceptionHandling()->post(route('issue.store'), [
-            'jenis'          => 'seminar',
-            'event_id'       => $this->seminarEvent->id,
-            'nama_peserta'   => 'Peserta Kedua',
+            'jenis' => 'seminar',
+            'event_id' => $this->seminarEvent->id,
+            'nama_peserta' => 'Peserta Kedua',
             'tanggal_terbit' => '2026-10-24',
-            'seri'           => 1,
-            'urut'           => 1,
+            'seri' => 1,
+            'urut' => 1,
         ]);
     }
 
@@ -232,14 +234,14 @@ class IssueCertificateTest extends TestCase
     public function test_validation_rejects_bootcamp_invalid_dates(): void
     {
         $payload = [
-            'jenis'           => 'bootcamp',
-            'event_id'        => $this->bootcampEvent->id,
-            'nama_peserta'    => 'Peserta Uji',
-            'program'         => 'Security Engineer',
-            'perusahaan'      => 'PT Keamanan',
-            'tanggal_mulai'   => '2026-11-10',
+            'jenis' => 'bootcamp',
+            'event_id' => $this->bootcampEvent->id,
+            'nama_peserta' => 'Peserta Uji',
+            'program' => 'Security Engineer',
+            'perusahaan' => 'PT Keamanan',
+            'tanggal_mulai' => '2026-11-10',
             'tanggal_selesai' => '2026-11-01', // Invalid: sebelum mulai
-            'tanggal_terbit'  => '2026-11-11',
+            'tanggal_terbit' => '2026-11-11',
         ];
 
         $response = $this->actingAs($this->user)->postJson(route('issue.store'), $payload);
@@ -256,11 +258,11 @@ class IssueCertificateTest extends TestCase
         $this->seminarEvent->update(['aktif' => false]);
 
         $payload = [
-            'jenis'          => 'seminar',
-            'event_id'       => $this->seminarEvent->id,
-            'nama_peserta'   => 'Peserta Kegiatan Nonaktif',
+            'jenis' => 'seminar',
+            'event_id' => $this->seminarEvent->id,
+            'nama_peserta' => 'Peserta Kegiatan Nonaktif',
             'tanggal_terbit' => '2026-10-24',
-            'seri'           => 1,
+            'seri' => 1,
         ];
 
         $response = $this->actingAs($this->user)->postJson(route('issue.store'), $payload);
@@ -278,11 +280,11 @@ class IssueCertificateTest extends TestCase
     {
         // Event bootcamp tapi dikirim sebagai seminar
         $payload = [
-            'jenis'          => 'seminar',
-            'event_id'       => $this->bootcampEvent->id,
-            'nama_peserta'   => 'Peserta Mismatch',
+            'jenis' => 'seminar',
+            'event_id' => $this->bootcampEvent->id,
+            'nama_peserta' => 'Peserta Mismatch',
             'tanggal_terbit' => '2026-10-24',
-            'seri'           => 1,
+            'seri' => 1,
         ];
 
         $response = $this->actingAs($this->user)->postJson(route('issue.store'), $payload);
@@ -301,9 +303,9 @@ class IssueCertificateTest extends TestCase
         $this->seminarEvent->update(['aktif' => false]);
 
         $payload = [
-            'jenis'          => 'seminar',
-            'event_id'       => $this->seminarEvent->id,
-            'nama_peserta'   => 'Peserta Pratinjau Nonaktif',
+            'jenis' => 'seminar',
+            'event_id' => $this->seminarEvent->id,
+            'nama_peserta' => 'Peserta Pratinjau Nonaktif',
             'tanggal_terbit' => '2026-10-24',
         ];
 
@@ -321,9 +323,9 @@ class IssueCertificateTest extends TestCase
     {
         // Event bootcamp tapi dipratinjau sebagai seminar
         $payload = [
-            'jenis'          => 'seminar',
-            'event_id'       => $this->bootcampEvent->id,
-            'nama_peserta'   => 'Peserta Pratinjau Mismatch',
+            'jenis' => 'seminar',
+            'event_id' => $this->bootcampEvent->id,
+            'nama_peserta' => 'Peserta Pratinjau Mismatch',
             'tanggal_terbit' => '2026-10-24',
         ];
 
@@ -341,19 +343,19 @@ class IssueCertificateTest extends TestCase
     public function test_cannot_issue_seminar_certificate_without_numbering(): void
     {
         $unnumberedSeminar = Event::create([
-            'kode'     => '99',
-            'judul'    => 'Seminar Khusus Tanpa Nomor',
-            'jenis'    => 'seminar',
+            'kode' => '99',
+            'judul' => 'Seminar Khusus Tanpa Nomor',
+            'jenis' => 'seminar',
             'penerbit' => 'Xcodetraining',
             'bernomor' => false,
             'pakai_qr' => true,
-            'aktif'    => true,
+            'aktif' => true,
         ]);
 
         $payload = [
-            'jenis'          => 'seminar',
-            'event_id'       => $unnumberedSeminar->id,
-            'nama_peserta'   => 'Peserta Uji',
+            'jenis' => 'seminar',
+            'event_id' => $unnumberedSeminar->id,
+            'nama_peserta' => 'Peserta Uji',
             'tanggal_terbit' => '2026-10-24',
         ];
 
@@ -371,19 +373,19 @@ class IssueCertificateTest extends TestCase
     public function test_cannot_preview_seminar_certificate_without_numbering(): void
     {
         $unnumberedSeminar = Event::create([
-            'kode'     => '99',
-            'judul'    => 'Seminar Khusus Tanpa Nomor',
-            'jenis'    => 'seminar',
+            'kode' => '99',
+            'judul' => 'Seminar Khusus Tanpa Nomor',
+            'jenis' => 'seminar',
             'penerbit' => 'Xcodetraining',
             'bernomor' => false,
             'pakai_qr' => true,
-            'aktif'    => true,
+            'aktif' => true,
         ]);
 
         $payload = [
-            'jenis'          => 'seminar',
-            'event_id'       => $unnumberedSeminar->id,
-            'nama_peserta'   => 'Peserta Pratinjau',
+            'jenis' => 'seminar',
+            'event_id' => $unnumberedSeminar->id,
+            'nama_peserta' => 'Peserta Pratinjau',
             'tanggal_terbit' => '2026-10-24',
         ];
 

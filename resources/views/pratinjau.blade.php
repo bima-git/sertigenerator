@@ -31,7 +31,7 @@
             <select id="pv-sampel" name="sampel" class="input" onchange="this.form.submit()">
                 @foreach ($semuaSampel as $item)
                     <option value="{{ $item['berkas'] }}" @selected($item['berkas'] === $sampel['berkas'])>
-                        {{ $item['data']['nama_peserta'] }}
+                        {{ $item['data']['nama_peserta'] }}{{ $jenis === 'bootcamp' ? (isset($item['data']['nomor_lengkap']) ? ' (bernomor)' : ' (tanpa nomor)') : '' }}
                     </option>
                 @endforeach
             </select>
@@ -44,6 +44,22 @@
                     <option value="{{ $item->value }}" @selected($item === $mode)>{{ $item->label() }}</option>
                 @endforeach
             </select>
+        </div>
+    </div>
+
+    <div class="field">
+        <label class="label" for="pv-nama">Nama contoh <span class="font-normal text-muted">(opsional, untuk menguji nama panjang)</span></label>
+        <input id="pv-nama" name="nama" class="input" maxlength="100" value="{{ $namaUji }}" placeholder="{{ $sampel['data']['nama_peserta'] }}">
+        <div class="flex gap-2 overflow-x-auto pb-1 mt-1" aria-label="Nama uji cepat">
+            @foreach ([
+                'Pendek' => 'Ari',
+                'Panjang' => 'Muhammad Rizky Ramadhan Putra Pratama Kusumawardana',
+                'Apostrof' => "Mu'ammal Hamidy",
+                'Bergelar' => 'Dr. Ir. Siti Nurhaliza Putri, S.Kom., M.T.',
+                '70 karakter' => 'Bambang Wijaya Kusuma Hadiningrat Surya Atmaja Pranoto Sulistyawan Aji',
+            ] as $lbl => $nama)
+                <button type="button" class="chip flex-none" data-nama="{{ $nama }}" onclick="document.getElementById('pv-nama').value = this.dataset.nama; this.form.submit()">{{ $lbl }}</button>
+            @endforeach
         </div>
     </div>
 
@@ -85,7 +101,7 @@
     @endif
 
     <iframe
-        src="{{ $pdfUrl }}#view=Fit&navpanes=0"
+        src="{{ $pdfUrl }}#view=Fit&toolbar=0&navpanes=0"
         title="Pratinjau {{ $sampel['berkas'] }}"
         class="block w-full bg-white"
         style="aspect-ratio: 842 / 595; max-height: 78vh; height: auto"

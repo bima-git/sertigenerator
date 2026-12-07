@@ -21,8 +21,8 @@ class IssueService
     /**
      * Menjalankan alur penerbitan sertifikat secara atomik di dalam database transaction.
      *
-     * @param array<string, mixed> $data Data terverifikasi dari IssueRequest
-     * @param User|int $user Pengguna yang melakukan penerbitan
+     * @param  array<string, mixed>  $data  Data terverifikasi dari IssueRequest
+     * @param  User|int  $user  Pengguna yang melakukan penerbitan
      * @return array{certificate: Certificate, nomor: string|null, filename: string, pdf: string}
      *
      * @throws DuplicateNumberException
@@ -33,7 +33,8 @@ class IssueService
     {
         $userId = $user instanceof User ? $user->id : (int) $user;
 
-        return DB::transaction(function () use ($data, $userId) {
+        // Dicoba ulang bila antrean kunci habis waktu atau deadlock; seluruh isi transaksi di-rollback dulu.
+        return DB::transaction(attempts: 3, callback: function () use ($data, $userId) {
             // 1. Kunci baris kegiatan untuk mencegah race condition konkurensi nomor
             /** @var Event $event */
             $event = Event::query()
@@ -46,7 +47,7 @@ class IssueService
             }
 
             if ($event->jenis !== $data['jenis']) {
-                throw new InvalidArgumentException("Jenis kegiatan tidak sesuai dengan data formulir.");
+                throw new InvalidArgumentException('Jenis kegiatan tidak sesuai dengan data formulir.');
             }
 
             if ($event->jenis === 'seminar' && ! $event->bernomor) {
@@ -87,20 +88,20 @@ class IssueService
             $dataCetak = $this->buildDataCetak($event, $data);
 
             // 4. Simpan baris sertifikat
-            $versiLayout = (string) config("layout.{$data['jenis']}.versi", '1.0');
+            $versiLayout = $this->versiLayout($event);
             $certificate = Certificate::create([
-                'event_id'       => $event->id,
-                'jenis'          => $data['jenis'],
-                'seri'           => $seri,
-                'urut'           => $urut,
-                'tahun'          => $tahun,
-                'nomor_lengkap'  => $number,
-                'nama_peserta'   => $data['nama_peserta'],
+                'event_id' => $event->id,
+                'jenis' => $data['jenis'],
+                'seri' => $seri,
+                'urut' => $urut,
+                'tahun' => $tahun,
+                'nomor_lengkap' => $number,
+                'nama_peserta' => $data['nama_peserta'],
                 'tanggal_terbit' => $data['tanggal_terbit'],
-                'data_cetak'     => $dataCetak,
-                'versi_layout'   => $versiLayout,
-                'status'         => 'terbit',
-                'dibuat_oleh'    => $userId,
+                'data_cetak' => $dataCetak,
+                'versi_layout' => $versiLayout,
+                'status' => 'terbit',
+                'dibuat_oleh' => $userId,
             ]);
 
             // 5. Render PDF di memori SEBELUM commit!
@@ -109,18 +110,18 @@ class IssueService
 
             // 6. Catat jejak audit
             $this->auditLogger->log($userId, 'terbit', $certificate->id, [
-                'nomor'  => $number,
-                'nama'   => $certificate->nama_peserta,
-                'event'  => $event->judul,
+                'nomor' => $number,
+                'nama' => $certificate->nama_peserta,
+                'event' => $event->judul,
             ]);
 
             $filename = $this->generateSafeFilename($certificate);
 
             return [
                 'certificate' => $certificate,
-                'nomor'       => $number,
-                'filename'    => $filename,
-                'pdf'         => $pdf,
+                'nomor' => $number,
+                'filename' => $filename,
+                'pdf' => $pdf,
             ];
         });
     }
@@ -129,7 +130,7 @@ class IssueService
      * Merender pratinjau sertifikat dengan tanda air PRATINJAU.
      * Tidak menyimpan data ke database dan tidak menghabiskan kuota nomor urut.
      *
-     * @param array<string, mixed> $data
+     * @param  array<string, mixed>  $data
      * @return array{nomor: string|null, filename: string, pdf: string}
      */
     public function preview(array $data): array
@@ -142,7 +143,7 @@ class IssueService
         }
 
         if ($event->jenis !== $data['jenis']) {
-            throw new InvalidArgumentException("Jenis kegiatan tidak sesuai dengan data formulir.");
+            throw new InvalidArgumentException('Jenis kegiatan tidak sesuai dengan data formulir.');
         }
 
         if ($event->jenis === 'seminar' && ! $event->bernomor) {
@@ -174,36 +175,35 @@ class IssueService
         $dataCetak = $this->buildDataCetak($event, $data);
 
         // Instance Certificate sementara in-memory
-        $versiLayout = (string) config("layout.{$data['jenis']}.versi", '1.0');
+        $versiLayout = $this->versiLayout($event);
         $certificate = new Certificate([
-            'event_id'       => $event->id,
-            'jenis'          => $data['jenis'],
-            'seri'           => $seri,
-            'urut'           => $urut,
-            'tahun'          => $tahun,
-            'nomor_lengkap'  => $number,
-            'nama_peserta'   => $data['nama_peserta'],
+            'event_id' => $event->id,
+            'jenis' => $data['jenis'],
+            'seri' => $seri,
+            'urut' => $urut,
+            'tahun' => $tahun,
+            'nomor_lengkap' => $number,
+            'nama_peserta' => $data['nama_peserta'],
             'tanggal_terbit' => $data['tanggal_terbit'],
-            'data_cetak'     => $dataCetak,
-            'versi_layout'   => $versiLayout,
-            'status'         => 'terbit',
+            'data_cetak' => $dataCetak,
+            'versi_layout' => $versiLayout,
+            'status' => 'terbit',
         ]);
         $certificate->setRelation('event', $event);
 
         $pdf = $this->pdfRenderer->render($certificate, 'pratinjau');
 
         return [
-            'nomor'    => $number,
+            'nomor' => $number,
             'filename' => 'Pratinjau_Sertifikat.pdf',
-            'pdf'      => $pdf,
+            'pdf' => $pdf,
         ];
     }
 
     /**
      * Menyusun array data cetak sesuai PRD Bagian 7.2 dan Design System 9.8.
      *
-     * @param Event $event
-     * @param array<string, mixed> $data
+     * @param  array<string, mixed>  $data
      * @return array<string, mixed>
      */
     private function buildDataCetak(Event $event, array $data): array
@@ -216,38 +216,43 @@ class IssueService
             5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus',
             9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember',
         ];
-        $tanggalFormatted = $date->day . ' ' . ($bulanIndo[(int) $date->format('n')] ?? $date->format('F')) . ' ' . $date->year;
+        $tanggalFormatted = $date->day.' '.($bulanIndo[(int) $date->format('n')] ?? $date->format('F')).' '.$date->year;
         $tanggalKota = "{$kota}, {$tanggalFormatted}";
         $pakaiQr = (bool) ($event->pakai_qr ?? true);
 
         if ($data['jenis'] === 'seminar') {
             return [
-                'judul_besar'    => 'SERTIFIKAT SEMINAR',
+                'judul_besar' => 'SERTIFIKAT SEMINAR',
                 'judul_kegiatan' => ! empty($data['judul_cetak']) ? $data['judul_cetak'] : $event->judul,
-                'kode'           => $event->kode,
-                'penerbit'       => $event->penerbit,
-                'kota'           => $kota,
-                'tanggal_kota'   => $tanggalKota,
-                'pakai_qr'       => $pakaiQr,
+                'kode' => $event->kode,
+                'penerbit' => $event->penerbit,
+                'kota' => $kota,
+                'tanggal_kota' => $tanggalKota,
+                'pakai_qr' => $pakaiQr,
             ];
         }
 
         $program = $data['program'] ?? $event->program_default ?? '';
 
         return [
-            'judul_besar'     => 'SERTIFIKAT MAGANG',
-            'bootcamp'        => $event->judul,
-            'program'         => $program,
-            'ujian'           => $program,
-            'perusahaan'      => $data['perusahaan'] ?? '',
-            'tanggal_mulai'   => $data['tanggal_mulai'] ?? '',
+            'judul_besar' => config('layout.'.LayoutConfig::kunci('bootcamp', (bool) $event->bernomor).'.elements.judul_besar.text'),
+            'bootcamp' => $event->judul,
+            'program' => $program,
+            'ujian' => $program,
+            'perusahaan' => $data['perusahaan'] ?? '',
+            'tanggal_mulai' => $data['tanggal_mulai'] ?? '',
             'tanggal_selesai' => $data['tanggal_selesai'] ?? '',
-            'kode'            => $event->kode,
-            'penerbit'        => $event->penerbit,
-            'kota'            => $kota,
-            'tanggal_kota'    => $tanggalKota,
-            'pakai_qr'        => $pakaiQr,
+            'kode' => $event->kode,
+            'penerbit' => $event->penerbit,
+            'kota' => $kota,
+            'tanggal_kota' => $tanggalKota,
+            'pakai_qr' => $pakaiQr,
         ];
+    }
+
+    private function versiLayout(Event $event): string
+    {
+        return (string) config('layout.'.LayoutConfig::kunci($event->jenis, (bool) $event->bernomor).'.versi', '1.0');
     }
 
     /**

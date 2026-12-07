@@ -3,8 +3,10 @@
 namespace Tests\Feature\Admin;
 
 use App\Models\AuditLog;
+use App\Models\Certificate;
 use App\Models\Event;
 use App\Models\User;
+use App\Services\IssueService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -563,7 +565,7 @@ class EventManagementTest extends TestCase
         ]);
 
         // Simpan sertifikat dengan salinan snapshot data_cetak
-        $certificate = \App\Models\Certificate::create([
+        $certificate = Certificate::create([
             'event_id' => $event->id,
             'jenis' => 'seminar',
             'seri' => 1,
@@ -610,7 +612,7 @@ class EventManagementTest extends TestCase
             'aktif' => false,
         ]);
 
-        $issueService = app(\App\Services\IssueService::class);
+        $issueService = app(IssueService::class);
         $user = $this->createOperator();
 
         $this->expectException(\InvalidArgumentException::class);

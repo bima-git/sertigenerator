@@ -18,10 +18,9 @@ class NumberAllocator
      * Nilai tertinggi ditambah 1. Sertifikat yang berstatus dibatalkan
      * tetap ikut dihitung agar nomor yang sudah pernah terbit tidak dipakai ulang.
      *
-     * @param int $eventId ID kegiatan dari tabel events
-     * @param int $seri Nomor seri (default 1)
-     * @param int $tahun Tahun dari tanggal terbit sertifikat
-     * @return int
+     * @param  int  $eventId  ID kegiatan dari tabel events
+     * @param  int  $seri  Nomor seri (default 1)
+     * @param  int  $tahun  Tahun dari tanggal terbit sertifikat
      */
     public function next(int $eventId, int $seri, int $tahun): int
     {
@@ -37,10 +36,6 @@ class NumberAllocator
     /**
      * Memeriksa apakah kombinasi event, seri, urut, dan tahun tertentu masih tersedia.
      *
-     * @param int $eventId
-     * @param int $seri
-     * @param int $urut
-     * @param int $tahun
      * @return bool True jika belum terpakai, False jika sudah ada
      */
     public function isAvailable(int $eventId, int $seri, int $urut, int $tahun): bool
@@ -56,7 +51,6 @@ class NumberAllocator
     /**
      * Memeriksa apakah string nomor lengkap sudah tercatat pada basis data.
      *
-     * @param string $nomorLengkap
      * @return bool True jika sudah terpakai
      */
     public function isNumberTaken(string $nomorLengkap): bool
@@ -69,10 +63,10 @@ class NumberAllocator
     /**
      * Menghasilkan saran penomoran dan preview nomor lengkap untuk kebutuhan form/API.
      *
-     * @param Event|int $event Model Event atau ID event
-     * @param int $seri Nomor seri (default: 1)
-     * @param DateTimeInterface|string|null $tanggalTerbit Tanggal terbit sertifikat
-     * @param int|null $manualUrut Nomor urut pilihan operator (opsional)
+     * @param  Event|int  $event  Model Event atau ID event
+     * @param  int  $seri  Nomor seri (default: 1)
+     * @param  DateTimeInterface|string|null  $tanggalTerbit  Tanggal terbit sertifikat
+     * @param  int|null  $manualUrut  Nomor urut pilihan operator (opsional)
      * @return array{
      *     bernomor: bool,
      *     urut_saran: int|null,
@@ -141,9 +135,6 @@ class NumberAllocator
 
     /**
      * Mengurai input tanggal ke instance Carbon dengan zona waktu Asia/Jakarta.
-     *
-     * @param DateTimeInterface|string|null $tanggal
-     * @return Carbon
      */
     private function parseDate(DateTimeInterface|string|null $tanggal): Carbon
     {
